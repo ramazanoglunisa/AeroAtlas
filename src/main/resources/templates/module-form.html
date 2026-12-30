@@ -1,0 +1,386 @@
+
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title th:text="${moduleTitle} + ' | AEROATLAS SOFTWARE'">
+        AEROATLAS SOFTWARE
+    </title>
+
+    <style>
+        :root {
+            --navy: #101d35;
+            --red: #c62835;
+            --bg: #f3f5f9;
+            --muted: #7d899b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            font-family: Arial, sans-serif;
+            color: #19263c;
+        }
+
+        .top {
+            background: var(--navy);
+            color: white;
+            padding: 21px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .brand span {
+            color: #e13a46;
+        }
+
+        .top a {
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .wrap {
+            max-width: 760px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .panel {
+            background: white;
+            padding: 28px;
+            border-radius: 13px;
+            box-shadow: 0 4px 18px #101d3510;
+        }
+
+        h1 {
+            margin-top: 0;
+            color: var(--navy);
+        }
+
+        .field {
+            margin: 20px 0;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dce2eb;
+            border-radius: 7px;
+            font: inherit;
+            background: white;
+            color: #19263c;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--navy);
+            box-shadow: 0 0 0 3px #101d3510;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 28px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: 0;
+            border-radius: 7px;
+            padding: 12px 20px;
+            background: var(--red);
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 13px;
+            font-family: inherit;
+        }
+
+        .btn:hover {
+            background: #a91f2c;
+        }
+
+        .btn.secondary {
+            background: #e5eaf2;
+            color: var(--navy);
+        }
+
+        .btn.secondary:hover {
+            background: #d5dce8;
+        }
+
+        .hint {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 7px;
+            line-height: 1.5;
+        }
+
+        .required {
+            color: var(--red);
+        }
+
+        footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 11px;
+            padding: 25px;
+        }
+
+        @media(max-width: 600px) {
+            .wrap {
+                margin: 22px auto;
+                padding: 0 14px;
+            }
+
+            .panel {
+                padding: 20px;
+            }
+
+            .top {
+                padding: 17px;
+            }
+
+            .brand {
+                font-size: 14px;
+            }
+
+            .actions .btn {
+                flex: 1;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="top">
+
+    <div class="brand">
+        AEROATLAS <span>SOFTWARE</span>
+    </div>
+
+    <a th:href="@{/}">
+        ← Ana Sayfa
+    </a>
+
+</header>
+
+<main class="wrap">
+
+    <section class="panel">
+
+        <h1 th:text="${recordId == null ? 'Yeni Kayıt' : 'Kaydı Düzenle'}">
+            Kayıt Formu
+        </h1>
+
+        <p class="hint" th:text="${moduleTitle}">
+            Yönetim Modülü
+        </p>
+
+        <form method="post"
+              th:action="@{/admin/management/{m}/save(m=${module})}">
+
+            <input type="hidden"
+                   name="recordId"
+                   th:value="${recordId}">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <div class="field" th:each="f : ${fields}">
+
+                <label th:for="${f.name}">
+                    <span th:text="${f.label}">Alan</span>
+                    <span class="required"
+                          th:if="${f.name == 'password' and recordId == null}">*</span>
+                </label>
+
+                <select th:if="${f.type == 'select'}"
+                        th:id="${f.name}"
+                        th:name="${f.name}"
+                        required>
+
+                    <option value="">Seçiniz</option>
+
+                    <option th:each="o : ${f.options}"
+                            th:value="${o['id']}"
+                            th:text="${o['label']}"
+                            th:selected="${f.value != null and f.value == o['id'].toString()}">
+                    </option>
+
+                </select>
+
+                <select th:if="${f.name == 'aircraftType'}"
+                        th:id="${f.name}"
+                        th:name="${f.name}"
+                        required>
+
+                    <option value="">Uçak türü seçiniz</option>
+
+                    <option value="CIVIL"
+                            th:selected="${f.value == 'CIVIL'}">
+                        Sivil
+                    </option>
+
+                    <option value="MILITARY"
+                            th:selected="${f.value == 'MILITARY'}">
+                        Askerî
+                    </option>
+
+                </select>
+
+                <select th:if="${f.name == 'role'}"
+                        th:id="${f.name}"
+                        th:name="${f.name}"
+                        required>
+
+                    <option value="USER"
+                            th:selected="${f.value == 'USER'}">
+                        USER
+                    </option>
+
+                    <option value="ADMIN"
+                            th:selected="${f.value == 'ADMIN'}">
+                        ADMIN
+                    </option>
+
+                </select>
+
+                <select th:if="${f.name == 'isActive'}"
+                        th:id="${f.name}"
+                        th:name="${f.name}"
+                        required>
+
+                    <option value="true"
+                            th:selected="${f.value == 'true'}">
+                        Aktif
+                    </option>
+
+                    <option value="false"
+                            th:selected="${f.value == 'false'}">
+                        Pasif
+                    </option>
+
+                </select>
+
+                <textarea th:if="${f.type == 'textarea'}"
+                          th:id="${f.name}"
+                          th:name="${f.name}"
+                          th:text="${f.value}">
+                </textarea>
+
+                <input th:if="${f.type != 'select'
+                               and f.type != 'textarea'
+                               and f.name != 'aircraftType'
+                               and f.name != 'role'
+                               and f.name != 'isActive'}"
+                       th:id="${f.name}"
+                       th:name="${f.name}"
+                       th:type="${f.type}"
+                       th:value="${f.value}"
+                       th:required="${f.name == 'password'
+                                     ? recordId == null
+                                     : (f.name != 'countryCode'
+                                     and f.name != 'description'
+                                     and f.name != 'foundedYear'
+                                     and f.name != 'startYear'
+                                     and f.name != 'endYear')}"
+                       th:min="${f.name == 'password' ? 8 : (f.type == 'number' ? 0 : null)}"
+                       th:max="${f.name == 'countryCode' ? 2 : null}"
+                       th:minlength="${f.name == 'countryCode' ? 2 : null}"
+                       th:maxlength="${f.name == 'countryCode' ? 2 : null}"
+                       th:placeholder="${f.name == 'password' and recordId != null
+                                         ? 'Değiştirmek istemiyorsanız boş bırakın' : ''}">
+
+                <small class="hint"
+                       th:if="${f.name == 'password'}">
+                    En az 8 karakter kullanın. Yeni kullanıcıda zorunludur.
+                    Düzenleme sırasında değiştirmek istemiyorsanız boş bırakın.
+                </small>
+
+                <small class="hint"
+                       th:if="${f.name == 'aircraftType'}">
+                    Uçak türünü sivil veya askerî olarak seçin.
+                </small>
+
+                <small class="hint"
+                       th:if="${f.name == 'operatorType'}">
+                    <strong>Operatör türleri hakkında:</strong><br>
+                    Hava Yolu Şirketi: Ticari yolcu ve yük taşımacılığı yapan kuruluşlar.<br>
+                    Hava Kuvvetleri: Ülkelerin askerî hava kuvvetleri.<br>
+                    Devlet Kurumu: Devlete bağlı havacılık kuruluşları.<br>
+                    Diğer: Özel havacılık şirketleri ve diğer operatörler.
+                </small>
+
+                <small class="hint"
+                       th:if="${f.name == 'role'}">
+                    ADMIN tüm yönetim işlemlerini yapabilir. USER yalnızca görüntüleme yetkisine sahiptir.
+                </small>
+
+                <small class="hint"
+                       th:if="${f.name == 'countryCode'}">
+                    Ülkenin iki harfli kodunu girin. Örneğin: TR, US, DE.
+                </small>
+
+            </div>
+
+            <div class="actions">
+
+                <button class="btn" type="submit">
+                    Kaydet
+                </button>
+
+                <a class="btn secondary"
+                   th:href="@{/management/{m}(m=${module})}">
+                    İptal
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<footer>
+    © 2026 AEROATLAS SOFTWARE
+</footer>
+
+</body>
+</html>

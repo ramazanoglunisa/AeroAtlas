@@ -1,0 +1,591 @@
+
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>AEROATLAS SOFTWARE | Uçak Karşılaştırma</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f5f9;
+            color: #17243b;
+        }
+
+        header {
+            background: #101d35;
+            color: white;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header strong {
+            letter-spacing: 2px;
+            font-size: 18px;
+        }
+
+        header span {
+            color: #e13a46;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .back {
+            color: white;
+            font-size: 13px;
+        }
+
+        main {
+            max-width: 1150px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        h1, h2 {
+            color: #101d35;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #68758a;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e5e9f0;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 22px;
+        }
+
+        .card h2 {
+            margin-top: 0;
+            font-size: 19px;
+        }
+
+        .select-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 9px;
+        }
+
+        select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dce1e9;
+            border-radius: 7px;
+            background: white;
+            color: #17243b;
+            outline: none;
+        }
+
+        select:focus {
+            border-color: #c62835;
+            box-shadow: 0 0 0 2px rgba(198, 40, 53, 0.08);
+        }
+
+        button {
+            margin-top: 22px;
+            padding: 13px 22px;
+            border: none;
+            border-radius: 7px;
+            background: #c62835;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background .2s;
+        }
+
+        button:hover {
+            background: #a91f2c;
+        }
+
+        .error {
+            background: #fff0f0;
+            color: #a91f2c;
+            padding: 14px 16px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+            border-left: 4px solid #c62835;
+            font-size: 13px;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .aircraft-card {
+            background: white;
+            border: 1px solid #e5e9f0;
+            border-radius: 12px;
+            padding: 22px;
+            text-align: center;
+        }
+
+        .aircraft-card h2 {
+            font-size: 20px;
+            margin: 5px 0 12px;
+        }
+
+        .image-frame {
+            width: 100%;
+            height: 210px;
+            background: #f5f6f9;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .aircraft-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .image-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #7d899b;
+            font-size: 13px;
+        }
+
+        .manufacturer-name {
+            color: #68758a;
+            font-size: 14px;
+            margin-top: 14px;
+        }
+
+        .spec-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            min-width: 540px;
+        }
+
+        .spec-table th,
+        .spec-table td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #edf0f4;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .spec-table th {
+            background: #101d35;
+            color: white;
+        }
+
+        .spec-table td:first-child {
+            font-weight: bold;
+            background: #f5f6f9;
+            text-align: left;
+        }
+
+        .spec-table tr:hover td {
+            background-color: #f9fafc;
+        }
+
+        .footer-actions {
+            margin-top: 25px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .footer-actions a {
+            background: #101d35;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 7px;
+            font-size: 13px;
+            transition: background .2s;
+        }
+
+        .footer-actions a:hover {
+            background: #263b60;
+        }
+
+        .footer-actions .new-comparison {
+            background: #c62835;
+        }
+
+        .footer-actions .new-comparison:hover {
+            background: #a91f2c;
+        }
+
+        @media(max-width: 600px) {
+            main {
+                margin: 22px auto;
+                padding: 0 13px;
+            }
+
+            .select-grid,
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 17px;
+            }
+
+            .spec-table th,
+            .spec-table td {
+                padding: 11px 7px;
+                font-size: 11px;
+            }
+
+            header {
+                padding: 17px;
+            }
+
+            header strong {
+                font-size: 14px;
+            }
+
+            .image-frame {
+                height: 180px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <strong>AEROATLAS <span>SOFTWARE</span></strong>
+
+    <a class="back" th:href="@{/aircraft}">
+        ← Uçak Listesi
+    </a>
+</header>
+
+<main>
+
+    <h1>Uçak Karşılaştırma</h1>
+
+    <p class="subtitle">
+        İki farklı hava aracını teknik özellikleri ve tarihsel
+        bilgileri bakımından karşılaştırın.
+    </p>
+
+    <!-- UÇAK SEÇİM ALANI -->
+
+    <section class="card">
+
+        <h2>Karşılaştırılacak Uçakları Seçin</h2>
+
+        <div th:if="${errorMessage}"
+             class="error"
+             role="alert"
+             th:text="${errorMessage}">
+        </div>
+
+        <form th:action="@{/compare}" method="get">
+
+            <div class="select-grid">
+
+                <div>
+                    <label for="aircraft1Id">Birinci Uçak</label>
+
+                    <select id="aircraft1Id"
+                            name="aircraft1Id"
+                            required>
+
+                        <option value="">Uçak seçin</option>
+
+                        <option th:each="a : ${aircraftList}"
+                                th:value="${a.aircraftId}"
+                                th:text="${a.modelName}"
+                                th:selected="${selectedAircraft1Id != null and selectedAircraft1Id == a.aircraftId}">
+                        </option>
+
+                    </select>
+                </div>
+
+                <div>
+                    <label for="aircraft2Id">İkinci Uçak</label>
+
+                    <select id="aircraft2Id"
+                            name="aircraft2Id"
+                            required>
+
+                        <option value="">Uçak seçin</option>
+
+                        <option th:each="a : ${aircraftList}"
+                                th:value="${a.aircraftId}"
+                                th:text="${a.modelName}"
+                                th:selected="${selectedAircraft2Id != null and selectedAircraft2Id == a.aircraftId}">
+                        </option>
+
+                    </select>
+                </div>
+
+            </div>
+
+            <button type="submit">
+                ⇄ Uçakları Karşılaştır
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- KARŞILAŞTIRMA SONUÇLARI -->
+
+    <div th:if="${aircraft1 != null and aircraft2 != null}">
+
+        <div class="comparison-grid">
+
+            <!-- BİRİNCİ UÇAK -->
+
+            <section class="aircraft-card">
+
+                <h2 th:text="${aircraft1.modelName}">
+                    Birinci Uçak
+                </h2>
+
+                <div class="image-frame">
+
+                    <img th:if="${aircraft1.imageUrl != null
+                        and !#strings.isEmpty(aircraft1.imageUrl)}"
+                         th:src="${aircraft1.imageUrl}"
+                         alt="Birinci uçak görseli"
+                         onerror="this.style.display='none'; this.parentElement.querySelector('.image-placeholder').style.display='flex';">
+
+                    <div class="image-placeholder"
+                         th:style="${aircraft1.imageUrl != null and !#strings.isEmpty(aircraft1.imageUrl)} ? 'display:none' : 'display:flex'">
+                        Görsel bulunmuyor
+                    </div>
+
+                </div>
+
+                <p class="manufacturer-name"
+                   th:text="${aircraft1.manufacturer != null
+                    ? aircraft1.manufacturer.name : '-'}">
+                </p>
+
+            </section>
+
+            <!-- İKİNCİ UÇAK -->
+
+            <section class="aircraft-card">
+
+                <h2 th:text="${aircraft2.modelName}">
+                    İkinci Uçak
+                </h2>
+
+                <div class="image-frame">
+
+                    <img th:if="${aircraft2.imageUrl != null
+                        and !#strings.isEmpty(aircraft2.imageUrl)}"
+                         th:src="${aircraft2.imageUrl}"
+                         alt="İkinci uçak görseli"
+                         onerror="this.style.display='none'; this.parentElement.querySelector('.image-placeholder').style.display='flex';">
+
+                    <div class="image-placeholder"
+                         th:style="${aircraft2.imageUrl != null and !#strings.isEmpty(aircraft2.imageUrl)} ? 'display:none' : 'display:flex'">
+                        Görsel bulunmuyor
+                    </div>
+
+                </div>
+
+                <p class="manufacturer-name"
+                   th:text="${aircraft2.manufacturer != null
+                    ? aircraft2.manufacturer.name : '-'}">
+                </p>
+
+            </section>
+
+        </div>
+
+        <!-- TEKNİK ÖZELLİK TABLOSU -->
+
+        <section class="card">
+
+            <h2>Teknik Özellik Karşılaştırması</h2>
+
+            <div style="overflow-x:auto;">
+
+                <table class="spec-table">
+
+                    <thead>
+
+                    <tr>
+                        <th>Özellik</th>
+
+                        <th th:text="${aircraft1.modelName}">
+                            Birinci Uçak
+                        </th>
+
+                        <th th:text="${aircraft2.modelName}">
+                            İkinci Uçak
+                        </th>
+                    </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    <tr>
+                        <td>Üretici</td>
+
+                        <td th:text="${aircraft1.manufacturer != null
+                            ? aircraft1.manufacturer.name : '-'}"></td>
+
+                        <td th:text="${aircraft2.manufacturer != null
+                            ? aircraft2.manufacturer.name : '-'}"></td>
+                    </tr>
+
+                    <tr>
+                        <td>Kategori</td>
+
+                        <td th:text="${aircraft1.category != null
+                            ? aircraft1.category.categoryName : '-'}"></td>
+
+                        <td th:text="${aircraft2.category != null
+                            ? aircraft2.category.categoryName : '-'}"></td>
+                    </tr>
+
+                    <tr>
+                        <td>İlk Uçuş Yılı</td>
+
+                        <td th:text="${aircraft1.firstFlightYear != null
+                            ? aircraft1.firstFlightYear : '-'}"></td>
+
+                        <td th:text="${aircraft2.firstFlightYear != null
+                            ? aircraft2.firstFlightYear : '-'}"></td>
+                    </tr>
+
+                    <tr>
+                        <td>Üretim Başlangıcı</td>
+
+                        <td th:text="${aircraft1.productionStartYear != null
+                            ? aircraft1.productionStartYear : '-'}"></td>
+
+                        <td th:text="${aircraft2.productionStartYear != null
+                            ? aircraft2.productionStartYear : '-'}"></td>
+                    </tr>
+
+                    <tr>
+                        <td>Üretim Bitişi</td>
+
+                        <td th:text="${aircraft1.productionEndYear != null
+                            ? aircraft1.productionEndYear : 'Devam ediyor / Bilinmiyor'}"></td>
+
+                        <td th:text="${aircraft2.productionEndYear != null
+                            ? aircraft2.productionEndYear : 'Devam ediyor / Bilinmiyor'}"></td>
+                    </tr>
+
+                    <tr>
+                        <td>Azami Hız</td>
+
+                        <td th:text="${aircraft1.maxSpeed != null
+                            ? aircraft1.maxSpeed + ' km/sa' : '-'}"></td>
+
+                        <td th:text="${aircraft2.maxSpeed != null
+                            ? aircraft2.maxSpeed + ' km/sa' : '-'}"></td>
+                    </tr>
+
+                    <tr>
+                        <td>Menzil</td>
+
+                        <td th:text="${aircraft1.rangeKm != null
+                            ? aircraft1.rangeKm + ' km' : '-'}"></td>
+
+                        <td th:text="${aircraft2.rangeKm != null
+                            ? aircraft2.rangeKm + ' km' : '-'}"></td>
+                    </tr>
+
+                    <tr>
+                        <td>Servis Tavanı</td>
+
+                        <td th:text="${aircraft1.serviceCeiling != null
+                            ? aircraft1.serviceCeiling + ' m' : '-'}"></td>
+
+                        <td th:text="${aircraft2.serviceCeiling != null
+                            ? aircraft2.serviceCeiling + ' m' : '-'}"></td>
+                    </tr>
+
+                    <tr>
+                        <td>Mürettebat</td>
+
+                        <td th:text="${aircraft1.crewCount != null
+                            ? aircraft1.crewCount : '-'}"></td>
+
+                        <td th:text="${aircraft2.crewCount != null
+                            ? aircraft2.crewCount : '-'}"></td>
+                    </tr>
+
+                    <tr>
+                        <td>Yolcu / Taşıma Kapasitesi</td>
+
+                        <td th:text="${aircraft1.capacity != null
+                            ? aircraft1.capacity : '-'}"></td>
+
+                        <td th:text="${aircraft2.capacity != null
+                            ? aircraft2.capacity : '-'}"></td>
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- ALT BUTONLAR -->
+
+    <div class="footer-actions">
+
+        <a th:href="@{/aircraft}">
+            ← Uçak Listesine Dön
+        </a>
+
+        <a class="new-comparison"
+           th:href="@{/compare}">
+            ↻ Yeni Karşılaştırma
+        </a>
+
+    </div>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,485 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --navy: #101d35;
+    --navy-deep: #091326;
+    --red: #c62835;
+    --red-bright: #e13a46;
+    --ink: #18243a;
+    --muted: #748096;
+    --line: #e4e8ef;
+    --white: #ffffff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    min-height: 100%;
+}
+
+body {
+    margin: 0;
+    color: var(--ink);
+    background: #f5f6f8;
+    font-family: 'DM Sans', Arial, sans-serif;
+}
+
+.page-shell {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(430px, .88fr);
+    background: var(--white);
+}
+
+.visual-panel {
+    position: relative;
+    min-height: 100vh;
+    overflow: hidden;
+    color: var(--white);
+    background-color: var(--navy);
+    background-image: url('/images/aeroatlas-ucaklar.png');
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(30px, 4vw, 64px);
+}
+
+.visual-overlay {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(90deg, rgba(7, 17, 35, .94) 0%, rgba(9, 22, 43, .72) 48%, rgba(9, 22, 43, .12) 100%),
+        linear-gradient(0deg, rgba(7, 17, 35, .72), transparent 40%);
+}
+
+.brand,
+.visual-copy,
+.aircraft-caption {
+    position: relative;
+    z-index: 1;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-mark {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px 10px 10px 2px;
+    color: white;
+    background: var(--red);
+    font-family: 'Manrope', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.brand-name {
+    font-family: 'Manrope', sans-serif;
+    font-size: 15px;
+    letter-spacing: 2px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.brand-name b {
+    color: var(--red-bright);
+    font-weight: 800;
+}
+
+.visual-copy {
+    max-width: 570px;
+    margin: auto 0;
+    padding: 65px 0;
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: rgba(255, 255, 255, .82);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.eyebrow span {
+    width: 22px;
+    height: 2px;
+    background: var(--red-bright);
+}
+
+.visual-copy h1 {
+    margin: 24px 0 18px;
+    font-family: 'Manrope', sans-serif;
+    font-size: clamp(42px, 5.2vw, 76px);
+    line-height: 1.08;
+    letter-spacing: -3px;
+    font-weight: 800;
+}
+
+.visual-copy h1 em {
+    color: #f04b55;
+    font-style: normal;
+}
+
+.visual-copy p {
+    max-width: 420px;
+    margin: 0;
+    color: rgba(255, 255, 255, .76);
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.aircraft-caption {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    color: rgba(255, 255, 255, .82);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.7px;
+}
+
+.caption-line {
+    width: 42px;
+    height: 1px;
+    background: var(--red-bright);
+}
+
+.form-panel {
+    min-height: 100vh;
+    padding: 42px clamp(28px, 5vw, 78px) 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #fff;
+}
+
+.form-top-brand {
+    display: none;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 430px;
+    margin: auto;
+    padding: 42px 0;
+}
+
+.card-kicker {
+    color: var(--red);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.login-card h2 {
+    margin: 13px 0 9px;
+    color: var(--navy);
+    font-family: 'Manrope', sans-serif;
+    font-size: clamp(30px, 3vw, 39px);
+    letter-spacing: -1.5px;
+}
+
+.intro {
+    margin: 0 0 32px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+}
+
+.login-form label {
+    margin: 0 0 9px;
+    color: #26344b;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.input-wrap {
+    display: flex;
+    align-items: center;
+    min-height: 54px;
+    margin-bottom: 23px;
+    padding: 0 15px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fbfcfe;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.input-wrap:focus-within {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px rgba(198, 40, 53, .09);
+}
+
+.input-icon {
+    margin-right: 11px;
+    color: #8b95a6;
+    font-size: 17px;
+}
+
+.input-wrap input {
+    width: 100%;
+    min-width: 0;
+    height: 50px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+}
+
+.input-wrap input::placeholder {
+    color: #a4adba;
+}
+
+.password-label {
+    display: flex;
+    justify-content: space-between;
+}
+
+.show-password {
+    border: 0;
+    padding: 0 0 9px;
+    background: transparent;
+    color: var(--red);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.submit-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 54px;
+    margin-top: 5px;
+    padding: 0 19px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--red);
+    color: white;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+}
+
+.submit-button:hover {
+    background: #a91f2c;
+    transform: translateY(-1px);
+}
+
+.button-arrow {
+    font-size: 21px;
+    font-weight: 400;
+}
+
+.secure-note {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 25px;
+    color: #8993a2;
+    font-size: 11px;
+}
+
+.shield {
+    display: grid;
+    place-items: center;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: #edf6f1;
+    color: #32835a;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.notice {
+    margin: 0 0 19px;
+    padding: 12px 14px;
+    border-radius: 7px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.notice.error {
+    color: #a51f2a;
+    background: #fff0f1;
+    border: 1px solid #f7d5d8;
+}
+
+.notice.success {
+    color: #236b49;
+    background: #eef8f2;
+    border: 1px solid #d6eddf;
+}
+
+.form-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: #9aa3b0;
+    font-size: 9px;
+    letter-spacing: .7px;
+}
+
+.show-password:focus-visible,
+.submit-button:focus-visible {
+    outline: 3px solid rgba(198, 40, 53, .3);
+    outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+    .page-shell {
+        grid-template-columns: minmax(0, 1fr) minmax(360px, .9fr);
+    }
+
+    .visual-panel {
+        padding: 32px;
+    }
+
+    .visual-copy h1 {
+        font-size: clamp(39px, 5vw, 58px);
+    }
+
+    .form-panel {
+        padding: 32px;
+    }
+}
+
+@media (max-width: 680px) {
+    .page-shell {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+    }
+
+    .visual-panel {
+        min-height: 245px;
+        height: 30vh;
+        max-height: 310px;
+        padding: 22px 24px;
+        background-position: center 57%;
+    }
+
+    .visual-overlay {
+        background:
+            linear-gradient(90deg, rgba(7, 17, 35, .86), rgba(7, 17, 35, .34)),
+            linear-gradient(0deg, rgba(7, 17, 35, .45), transparent);
+    }
+
+    .brand-name {
+        font-size: 12px;
+        letter-spacing: 1.3px;
+    }
+
+    .brand-mark {
+        width: 32px;
+        height: 32px;
+        font-size: 19px;
+    }
+
+    .visual-copy {
+        margin: auto 0 0;
+        padding: 24px 0 8px;
+    }
+
+    .eyebrow {
+        font-size: 8px;
+        letter-spacing: 1.2px;
+    }
+
+    .visual-copy h1 {
+        margin: 10px 0 7px;
+        font-size: clamp(27px, 8vw, 39px);
+        letter-spacing: -1.4px;
+    }
+
+    .visual-copy p {
+        max-width: 330px;
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    .aircraft-caption {
+        display: none;
+    }
+
+    .form-panel {
+        min-height: auto;
+        flex: 1;
+        padding: 25px 24px 18px;
+    }
+
+    .form-top-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 9px;
+    }
+
+    .login-card {
+        max-width: 460px;
+        padding: 27px 0 35px;
+    }
+
+    .login-card h2 {
+        font-size: 31px;
+    }
+
+    .intro {
+        margin-bottom: 25px;
+        font-size: 13px;
+    }
+
+    .form-footer {
+        font-size: 8px;
+    }
+}
+
+@media (max-width: 360px) {
+    .visual-panel {
+        min-height: 220px;
+    }
+
+    .form-panel {
+        padding-right: 18px;
+        padding-left: 18px;
+    }
+
+    .form-footer {
+        flex-direction: column;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}

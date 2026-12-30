@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>AEROATLAS SOFTWARE | Ülke Yönetimi</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f3f8;
+            color: #17243b;
+        }
+
+        header {
+            background: #101d35;
+            color: white;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header strong {
+            font-size: 19px;
+            letter-spacing: 2px;
+        }
+
+        header span {
+            color: #e13a46;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 22px;
+        }
+
+        h1 {
+            color: #101d35;
+            margin-bottom: 8px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 25px;
+            border: 1px solid #e7eaf0;
+            box-shadow: 0 5px 18px rgba(16, 29, 53, 0.04);
+        }
+
+        .section-title {
+            border-left: 5px solid #e13a46;
+            padding-left: 13px;
+            margin: 0 0 22px;
+            color: #101d35;
+        }
+
+        .count {
+            color: #6c7789;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 500px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 16px;
+            border-bottom: 1px solid #e7eaf0;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f3f5f9;
+            color: #263b60;
+        }
+
+        tbody tr:hover {
+            background: #fafbfc;
+        }
+
+        .empty {
+            text-align: center;
+            color: #7b8798;
+            padding: 30px;
+        }
+
+        .back-button {
+            display: inline-block;
+            background: #101d35;
+            color: white;
+            padding: 11px 17px;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 13px;
+            margin-top: 22px;
+        }
+
+        .back-button:hover {
+            background: #263b60;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 17px;
+            }
+
+            header strong {
+                font-size: 14px;
+            }
+
+            main {
+                margin: 22px auto;
+                padding: 0 13px;
+            }
+
+            .card {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <strong>AEROATLAS <span>SOFTWARE</span></strong>
+    <a th:href="@{/}">← Ana Sayfaya Dön</a>
+</header>
+
+<main>
+
+    <h1>Ülke Yönetimi</h1>
+    <p>Uçak üreticileri ve operatörlerle ilişkili ülke kayıtlarını görüntüleyin.</p>
+
+    <section class="card">
+
+        <h2 class="section-title">Kayıtlı Ülkeler</h2>
+
+        <p class="count">
+            Toplam ülke:
+            <strong th:text="${#lists.size(countries)}">0</strong>
+        </p>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                <tr>
+                    <th>Ülke ID</th>
+                    <th>Ülke Adı</th>
+                    <th>Ülke Kodu</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="country : ${countries}">
+
+                    <td th:text="${country.countryId}"></td>
+
+                    <td th:text="${country.name}"></td>
+
+                    <td th:text="${country.countryCode != null
+                        ? country.countryCode : '-'}">
+                    </td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(countries)}">
+                    <td colspan="3" class="empty">
+                        Henüz ülke kaydı bulunmuyor.
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <a class="back-button" th:href="@{/}">
+        Ana Sayfaya Dön
+    </a>
+
+</main>
+
+</body>
+</html>

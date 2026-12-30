@@ -1,0 +1,978 @@
+
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>AEROATLAS SOFTWARE | Uçak Bilgileri</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f5f9;
+            color: #17243b;
+        }
+
+        header {
+            background: #101d35;
+            color: white;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header strong {
+            font-size: 19px;
+            letter-spacing: 2px;
+        }
+
+        header span {
+            color: #e13a46;
+        }
+
+        .back {
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        main {
+            max-width: 1450px;
+            margin: 35px auto;
+            padding: 0 22px;
+        }
+
+        h1, h2, h3 {
+            color: #101d35;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #68758a;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .heading-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* MESAJLAR */
+
+        .success-message {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            background: #e8f7ed;
+            color: #176b35;
+            padding: 17px 20px;
+            border-radius: 10px;
+            margin-top: 22px;
+            border: 1px solid #bce5c8;
+            border-left: 5px solid #26934d;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .success-icon {
+            font-size: 21px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .error-message {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            background: #fff1f1;
+            color: #8f202b;
+            padding: 19px 21px;
+            border-radius: 11px;
+            margin-top: 22px;
+            border: 1px solid #f2c5c9;
+            border-left: 5px solid #c62835;
+            box-shadow: 0 5px 18px rgba(198, 40, 53, 0.06);
+            animation: alertAppear .3s ease-out;
+        }
+
+        .error-icon {
+            width: 39px;
+            height: 39px;
+            min-width: 39px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #c62835;
+            color: white;
+            border-radius: 50%;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .error-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .error-title {
+            display: block;
+            color: #a51f2b;
+            font-size: 15px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .error-text {
+            color: #71343a;
+            font-size: 13px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .error-note {
+            display: block;
+            margin-top: 8px;
+            color: #8f555b;
+            font-size: 12px;
+        }
+
+        @keyframes alertAppear {
+            from {
+                opacity: 0;
+                transform: translateY(-7px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* KARTLAR */
+
+        .table-card,
+        .search-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 22px;
+            border: 1px solid #e8ebf1;
+        }
+
+        .search-card h2 {
+            margin-top: 0;
+        }
+
+        .filter-description {
+            color: #68758a;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        /* FORM ALANLARI */
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 9px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            min-width: 0;
+            padding: 13px;
+            border: 1px solid #dce1e9;
+            border-radius: 8px;
+            font: inherit;
+            background: white;
+            color: #17243b;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #c62835;
+            box-shadow: 0 0 0 2px rgba(198, 40, 53, 0.08);
+        }
+
+        .search-field {
+            min-width: 0;
+        }
+
+        /* TEMEL ARAMA */
+
+        .basic-search {
+            display: flex;
+            align-items: end;
+            gap: 12px;
+        }
+
+        .basic-search .search-field {
+            flex: 1;
+        }
+
+        /* BUTONLAR */
+
+        button,
+        .action-button {
+            border: 0;
+            border-radius: 8px;
+            padding: 13px 19px;
+            background: #c62835;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 13px;
+            white-space: nowrap;
+            transition: background .2s ease;
+        }
+
+        button:hover,
+        .action-button:hover {
+            background: #a91f2c;
+        }
+
+        .compare-button,
+        .reset-button,
+        .clear-button {
+            background: #101d35;
+        }
+
+        .compare-button:hover,
+        .reset-button:hover,
+        .clear-button:hover {
+            background: #263b60;
+        }
+
+        .add-button,
+        .detail-button {
+            background: #c62835;
+        }
+
+        .edit-button {
+            background: #101d35;
+        }
+
+        .delete-button {
+            background: #a91f2c;
+        }
+
+        /* GELİŞMİŞ FİLTRELER */
+
+        .advanced-filters {
+            margin-top: 20px;
+            border: 1px solid #e1e5ec;
+            border-radius: 9px;
+            overflow: hidden;
+        }
+
+        .advanced-filters summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 17px 19px;
+            background: #f5f6f9;
+            color: #101d35;
+            font-weight: bold;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background .2s;
+        }
+
+        .advanced-filters summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .advanced-filters summary:hover {
+            background: #edf0f5;
+        }
+
+        .filter-arrow {
+            font-size: 20px;
+            transition: transform .2s;
+        }
+
+        .advanced-filters[open] .filter-arrow {
+            transform: rotate(180deg);
+        }
+
+        .advanced-content {
+            padding: 22px;
+        }
+
+        .advanced-content h3 {
+            font-size: 14px;
+            margin: 0 0 17px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .filter-divider {
+            border: 0;
+            border-top: 1px solid #edf0f4;
+            margin: 23px 0;
+        }
+
+        .filter-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* UÇAK TABLOSU */
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid #edf0f4;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f5f6f9;
+            color: #101d35;
+        }
+
+        tbody tr:hover {
+            background: #fafbfc;
+        }
+
+        .action-group {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .action-group form {
+            margin: 0;
+        }
+
+        .action-group button {
+            padding: 11px 14px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #7d899b;
+            padding: 35px;
+        }
+
+        .result-count {
+            color: #68758a;
+            font-size: 13px;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 950px) {
+            main {
+                margin: 25px auto;
+            }
+
+            .filter-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 17px;
+            }
+
+            header strong {
+                font-size: 14px;
+            }
+
+            main {
+                margin: 20px auto;
+                padding: 0 13px;
+            }
+
+            .table-card,
+            .search-card {
+                padding: 17px;
+            }
+
+            .heading-actions {
+                width: 100%;
+            }
+
+            .heading-actions a {
+                flex: 1;
+                text-align: center;
+            }
+
+            .basic-search {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .advanced-content {
+                padding: 16px;
+            }
+
+            .filter-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-actions button,
+            .filter-actions a {
+                width: 100%;
+                text-align: center;
+            }
+
+            .error-message {
+                padding: 15px;
+                gap: 11px;
+            }
+
+            .error-icon {
+                width: 33px;
+                height: 33px;
+                min-width: 33px;
+                font-size: 19px;
+            }
+
+            .error-title {
+                font-size: 14px;
+            }
+        }
+
+        @media(prefers-reduced-motion: reduce) {
+            .error-message {
+                animation: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <strong>AEROATLAS <span>SOFTWARE</span></strong>
+
+    <a class="back" th:href="@{/}">
+        ← Ana Sayfaya Dön
+    </a>
+</header>
+
+<main>
+
+    <!-- SAYFA BAŞLIĞI -->
+
+    <div class="heading">
+
+        <div>
+            <h1>Uçak Bilgileri</h1>
+
+            <p class="subtitle">
+                Uçak kayıtlarını görüntüleyin ve filtreleyin.
+            </p>
+        </div>
+
+        <div class="heading-actions">
+
+            <a class="action-button compare-button"
+               th:href="@{/compare}">
+                ⇄ Uçak Karşılaştır
+            </a>
+
+            <a th:if="${isAdmin}"
+               class="action-button add-button"
+               th:href="@{/admin/aircraft/new}">
+                + Yeni Uçak Ekle
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- BAŞARI MESAJI -->
+
+    <div th:if="${successMessage}"
+         class="success-message"
+         role="status">
+
+        <span class="success-icon">✓</span>
+
+        <div th:text="${successMessage}"></div>
+
+    </div>
+
+    <!-- HATA MESAJI -->
+
+    <div th:if="${errorMessage}"
+         class="error-message"
+         role="alert"
+         aria-live="assertive">
+
+        <div class="error-icon">!</div>
+
+        <div class="error-content">
+
+            <span class="error-title">
+                İşlem Gerçekleştirilemedi
+            </span>
+
+            <div class="error-text"
+                 th:text="${errorMessage}">
+                İşlem sırasında bir hata oluştu.
+            </div>
+
+            <span class="error-note">
+                Mevcut kayıtlarınız korunmuştur.
+                Lütfen gerekli kontrolleri yaptıktan sonra tekrar deneyin.
+            </span>
+
+        </div>
+
+    </div>
+
+    <!-- ARAMA VE GELİŞMİŞ FİLTRELEME -->
+
+    <section class="search-card">
+
+        <h2>Uçak Ara ve Filtrele</h2>
+
+        <p class="filter-description">
+            Uçakları model, üretici, ülke, kategori, uçak türü,
+            hız ve menzil özelliklerine göre arayabilirsiniz.
+        </p>
+
+        <form th:action="@{/aircraft/search}" method="get">
+
+            <!-- TEMEL ARAMA -->
+
+            <div class="basic-search">
+
+                <div class="search-field">
+
+                    <label for="keyword">
+                        Model veya Üretici
+                    </label>
+
+                    <input id="keyword"
+                           type="text"
+                           name="keyword"
+                           placeholder="Örn. Boeing, F-16..."
+                           th:value="${keyword}">
+
+                </div>
+
+                <button type="submit">
+                    Ara
+                </button>
+
+            </div>
+
+            <!-- AÇILIR GELİŞMİŞ FİLTRELER -->
+
+            <details class="advanced-filters"
+                     th:open="${selectedManufacturerId != null
+                         or selectedCategoryId != null
+                         or selectedCountryId != null
+                         or (selectedAircraftType != null and !#strings.isEmpty(selectedAircraftType))
+                         or minSpeed != null
+                         or maxSpeed != null
+                         or minRange != null
+                         or maxRange != null}">
+
+                <summary>
+
+                    <span>⚙ Gelişmiş Filtreler</span>
+
+                    <span class="filter-arrow">⌄</span>
+
+                </summary>
+
+                <div class="advanced-content">
+
+                    <h3>Genel Filtreler</h3>
+
+                    <div class="filter-grid">
+
+                        <!-- ÜRETİCİ -->
+
+                        <div class="search-field">
+
+                            <label for="manufacturerId">
+                                Üretici
+                            </label>
+
+                            <select id="manufacturerId"
+                                    name="manufacturerId">
+
+                                <option value="">
+                                    Tüm Üreticiler
+                                </option>
+
+                                <option th:each="m : ${manufacturers}"
+                                        th:value="${m.manufacturerId}"
+                                        th:text="${m.name}"
+                                        th:selected="${selectedManufacturerId != null
+                                            and selectedManufacturerId == m.manufacturerId}">
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <!-- KATEGORİ -->
+
+                        <div class="search-field">
+
+                            <label for="categoryId">
+                                Kategori
+                            </label>
+
+                            <select id="categoryId"
+                                    name="categoryId">
+
+                                <option value="">
+                                    Tüm Kategoriler
+                                </option>
+
+                                <option th:each="c : ${categories}"
+                                        th:value="${c.categoryId}"
+                                        th:text="${c.categoryName}"
+                                        th:selected="${selectedCategoryId != null
+                                            and selectedCategoryId == c.categoryId}">
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <!-- ÜLKE -->
+
+                        <div class="search-field">
+
+                            <label for="countryId">
+                                Üretici Ülkesi
+                            </label>
+
+                            <select id="countryId"
+                                    name="countryId">
+
+                                <option value="">
+                                    Tüm Ülkeler
+                                </option>
+
+                                <option th:each="country : ${countries}"
+                                        th:value="${country.countryId}"
+                                        th:text="${country.name}"
+                                        th:selected="${selectedCountryId != null
+                                            and selectedCountryId == country.countryId}">
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <!-- UÇAK TÜRÜ -->
+
+                        <div class="search-field">
+
+                            <label for="aircraftType">
+                                Uçak Türü
+                            </label>
+
+                            <select id="aircraftType"
+                                    name="aircraftType">
+
+                                <option value="">
+                                    Tüm Türler
+                                </option>
+
+                                <option value="CIVIL"
+                                        th:selected="${selectedAircraftType == 'CIVIL'}">
+                                    Sivil
+                                </option>
+
+                                <option value="MILITARY"
+                                        th:selected="${selectedAircraftType == 'MILITARY'}">
+                                    Askerî
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <hr class="filter-divider">
+
+                    <h3>Teknik Özellik Filtreleri</h3>
+
+                    <div class="filter-grid">
+
+                        <!-- MİNİMUM HIZ -->
+
+                        <div class="search-field">
+
+                            <label for="minSpeed">
+                                Minimum Hız (km/sa)
+                            </label>
+
+                            <input type="number"
+                                   id="minSpeed"
+                                   name="minSpeed"
+                                   min="0"
+                                   placeholder="Örn. 500"
+                                   th:value="${minSpeed}">
+
+                        </div>
+
+                        <!-- MAKSİMUM HIZ -->
+
+                        <div class="search-field">
+
+                            <label for="maxSpeed">
+                                Maksimum Hız (km/sa)
+                            </label>
+
+                            <input type="number"
+                                   id="maxSpeed"
+                                   name="maxSpeed"
+                                   min="0"
+                                   placeholder="Örn. 2500"
+                                   th:value="${maxSpeed}">
+
+                        </div>
+
+                        <!-- MİNİMUM MENZİL -->
+
+                        <div class="search-field">
+
+                            <label for="minRange">
+                                Minimum Menzil (km)
+                            </label>
+
+                            <input type="number"
+                                   id="minRange"
+                                   name="minRange"
+                                   min="0"
+                                   placeholder="Örn. 1000"
+                                   th:value="${minRange}">
+
+                        </div>
+
+                        <!-- MAKSİMUM MENZİL -->
+
+                        <div class="search-field">
+
+                            <label for="maxRange">
+                                Maksimum Menzil (km)
+                            </label>
+
+                            <input type="number"
+                                   id="maxRange"
+                                   name="maxRange"
+                                   min="0"
+                                   placeholder="Örn. 10000"
+                                   th:value="${maxRange}">
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </details>
+
+            <!-- FİLTRE BUTONLARI -->
+
+            <div class="filter-actions">
+
+                <button type="submit">
+                    Filtreleri Uygula
+                </button>
+
+                <a class="action-button clear-button"
+                   th:href="@{/aircraft}">
+                    Filtreleri Temizle
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- UÇAK LİSTESİ -->
+
+    <section class="table-card">
+
+        <div class="section-heading">
+
+            <h2>Kayıtlı Uçaklar</h2>
+
+            <span class="result-count">
+                Toplam sonuç:
+                <strong th:text="${#lists.size(aircraftList)}">0</strong>
+            </span>
+
+        </div>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Model</th>
+                    <th>Üretici</th>
+                    <th>Kategori</th>
+                    <th>İlk Uçuş</th>
+                    <th>Azami Hız</th>
+                    <th>İşlem</th>
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                <tr th:each="a : ${aircraftList}">
+
+                    <td th:text="${a.aircraftId}"></td>
+
+                    <td th:text="${a.modelName}"></td>
+
+                    <td th:text="${a.manufacturer != null
+                        ? a.manufacturer.name : '-'}">
+                    </td>
+
+                    <td th:text="${a.category != null
+                        ? a.category.categoryName : '-'}">
+                    </td>
+
+                    <td th:text="${a.firstFlightYear != null
+                        ? a.firstFlightYear : '-'}">
+                    </td>
+
+                    <td th:text="${a.maxSpeed != null
+                        ? a.maxSpeed + ' km/sa' : '-'}">
+                    </td>
+
+                    <td>
+
+                        <div class="action-group">
+
+                            <a class="action-button detail-button"
+                               th:href="@{/aircraft/{id}(id=${a.aircraftId})}">
+                                Detayları Gör
+                            </a>
+
+                            <a th:if="${isAdmin}"
+                               class="action-button edit-button"
+                               th:href="@{/admin/aircraft/edit/{id}(id=${a.aircraftId})}">
+                                Düzenle
+                            </a>
+
+                            <form th:if="${isAdmin}"
+                                  th:action="@{/admin/aircraft/delete/{id}(id=${a.aircraftId})}"
+                                  method="post"
+                                  onsubmit="return confirm('Bu uçak kaydını silmek istediğinize emin misiniz?');">
+
+                                <input type="hidden"
+                                       th:name="${_csrf.parameterName}"
+                                       th:value="${_csrf.token}">
+
+                                <button type="submit"
+                                        class="delete-button">
+                                    Sil
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(aircraftList)}">
+
+                    <td colspan="7" class="empty">
+                        Aramanızla eşleşen uçak kaydı bulunamadı.
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

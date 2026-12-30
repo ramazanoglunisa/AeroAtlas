@@ -1,0 +1,625 @@
+
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101d35">
+    <title>AEROATLAS SOFTWARE | Uçak Formu</title>
+
+    <style>
+        :root {
+            --navy: #101d35;
+            --navy-light: #1b2d49;
+            --red: #c62835;
+            --red-light: #e13a46;
+            --background: #f3f5f9;
+            --white: #ffffff;
+            --text: #17243b;
+            --muted: #718096;
+            --border: #dce3ed;
+            --success-bg: #eaf7ef;
+            --success-text: #217346;
+            --error-bg: #fff0f1;
+            --error-text: #a91e2b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        header {
+            min-height: 72px;
+            background: var(--navy);
+            color: white;
+            padding: 18px 5%;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, .10);
+        }
+
+        header strong {
+            font-size: 19px;
+            letter-spacing: 1.5px;
+        }
+
+        header span {
+            color: var(--red-light);
+        }
+
+        main {
+            max-width: 1050px;
+            margin: 35px auto;
+            padding: 0 22px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 18px;
+            color: var(--red);
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .back:hover {
+            color: var(--red-light);
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 14px;
+            padding: 32px;
+            border: 1px solid #e8ebf1;
+            box-shadow: 0 8px 28px rgba(16, 29, 53, .05);
+        }
+
+        .page-heading {
+            margin-bottom: 22px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .page-heading h1 {
+            color: var(--navy);
+            font-size: 25px;
+            margin: 0 0 7px;
+            font-weight: 800;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .alert {
+            padding: 14px 17px;
+            border-radius: 9px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.7;
+        }
+
+        .alert-error {
+            background: var(--error-bg);
+            border: 1px solid #f2c6cb;
+            color: var(--error-text);
+        }
+
+        .alert-success {
+            background: var(--success-bg);
+            border: 1px solid #c5e7d1;
+            color: var(--success-text);
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            color: var(--navy);
+            font-size: 16px;
+            font-weight: 800;
+            margin: 0 0 17px;
+            padding-left: 11px;
+            border-left: 4px solid var(--red);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 19px;
+        }
+
+        .field {
+            min-width: 0;
+        }
+
+        label {
+            display: block;
+            font-weight: 700;
+            font-size: 12px;
+            margin-bottom: 7px;
+            color: #34445c;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--red);
+            box-shadow: 0 0 0 3px rgba(198, 40, 53, .09);
+        }
+
+        input:focus-visible, select:focus-visible,
+        textarea:focus-visible, button:focus-visible,
+        a:focus-visible {
+            outline: 2px solid var(--red);
+            outline-offset: 3px;
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: #a2adbb;
+        }
+
+        textarea {
+            min-height: 230px;
+            resize: vertical;
+            line-height: 1.8;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        .field-help {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 6px;
+        }
+
+        .year-note {
+            background: #f5f7fb;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 13px 15px;
+            color: #65748a;
+            font-size: 12px;
+            line-height: 1.7;
+            margin-top: 16px;
+        }
+
+        .year-note strong {
+            color: var(--navy);
+        }
+
+        .image-preview {
+            margin-top: 13px;
+            padding: 12px;
+            background: #f5f7fb;
+            border: 1px dashed #cbd4e1;
+            border-radius: 9px;
+        }
+
+        .image-preview img {
+            display: none;
+            max-width: 100%;
+            max-height: 240px;
+            object-fit: contain;
+            border-radius: 7px;
+            margin: 0 auto;
+        }
+
+        .image-preview p {
+            color: var(--muted);
+            font-size: 11px;
+            margin: 0;
+            text-align: center;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            padding-top: 23px;
+            border-top: 1px solid var(--border);
+        }
+
+        button {
+            background: var(--red);
+            color: white;
+            border: none;
+            padding: 13px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 800;
+            transition: .2s;
+        }
+
+        button:hover {
+            background: var(--red-light);
+            transform: translateY(-2px);
+        }
+
+        .cancel-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #edf0f5;
+            color: var(--navy);
+            padding: 13px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .cancel-button:hover {
+            background: #e1e6ee;
+        }
+
+        @media(max-width: 650px) {
+            main {
+                margin: 22px auto;
+                padding: 0 14px;
+            }
+
+            .card {
+                padding: 20px 16px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .full {
+                grid-column: auto;
+            }
+
+            .page-heading h1 {
+                font-size: 21px;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+
+            .form-actions button,
+            .cancel-button {
+                width: 100%;
+                text-align: center;
+            }
+        }
+
+        @media(prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+                animation-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <strong>AEROATLAS <span>SOFTWARE</span></strong>
+</header>
+
+<main>
+
+    <a class="back" th:href="@{/aircraft}">
+        ← Uçak Kataloğuna Dön
+    </a>
+
+    <section class="card">
+
+        <div class="page-heading">
+            <h1 th:text="${aircraft.aircraftId == null
+                ? 'Yeni Uçak Ekle' : 'Uçak Bilgilerini Düzenle'}">
+            </h1>
+            <p>Uçağa ait kimlik, teknik, tarihsel ve görsel bilgileri kaydedin.</p>
+        </div>
+
+        <div th:if="${errorMessage}"
+             class="alert alert-error"
+             role="alert"
+             aria-live="assertive"
+             th:text="${errorMessage}">
+        </div>
+
+        <div th:if="${successMessage}"
+             class="alert alert-success"
+             role="status"
+             th:text="${successMessage}">
+        </div>
+
+        <form th:action="@{/admin/aircraft/save}"
+              method="post"
+              id="aircraftForm">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <input type="hidden"
+                   name="aircraftId"
+                   th:value="${aircraft.aircraftId}">
+
+            <section class="form-section">
+                <h2 class="section-title">Temel Uçak Bilgileri</h2>
+
+                <div class="grid">
+
+                    <div class="field">
+                        <label for="modelName">Uçak Modeli</label>
+                        <input id="modelName"
+                               name="modelName"
+                               th:value="${aircraft.modelName}"
+                               required
+                               maxlength="50"
+                               placeholder="Örn. F-16 Fighting Falcon">
+                    </div>
+
+                    <div class="field">
+                        <label for="manufacturerId">Üretici</label>
+                        <select id="manufacturerId" name="manufacturerId" required>
+                            <option value="">Üretici seçin</option>
+                            <option th:each="m : ${manufacturers}"
+                                    th:value="${m.manufacturerId}"
+                                    th:text="${m.name}"
+                                    th:selected="${aircraft.manufacturer != null
+                                        and aircraft.manufacturer.manufacturerId == m.manufacturerId}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="categoryId">Kategori</label>
+                        <select id="categoryId" name="categoryId" required>
+                            <option value="">Kategori seçin</option>
+                            <option th:each="c : ${categories}"
+                                    th:value="${c.categoryId}"
+                                    th:text="${c.categoryName}"
+                                    th:selected="${aircraft.category != null
+                                        and aircraft.category.categoryId == c.categoryId}">
+                            </option>
+                        </select>
+                    </div>
+
+                </div>
+            </section>
+
+            <section class="form-section">
+                <h2 class="section-title">Tarihsel Bilgiler</h2>
+
+                <div class="grid">
+
+                    <div class="field">
+                        <label for="firstFlightYear">İlk Uçuş Yılı</label>
+                        <input type="number"
+                               id="firstFlightYear"
+                               name="firstFlightYear"
+                               th:value="${aircraft.firstFlightYear}"
+                               min="1900"
+                               max="2100"
+                               placeholder="Örn. 1974">
+                    </div>
+
+                    <div class="field">
+                        <label for="productionStartYear">Üretim Başlangıç Yılı</label>
+                        <input type="number"
+                               id="productionStartYear"
+                               name="productionStartYear"
+                               th:value="${aircraft.productionStartYear}"
+                               min="1900"
+                               max="2100"
+                               placeholder="Örn. 1976">
+                    </div>
+
+                    <div class="field">
+                        <label for="productionEndYear">Üretim Bitiş Yılı</label>
+                        <input type="number"
+                               id="productionEndYear"
+                               name="productionEndYear"
+                               th:value="${aircraft.productionEndYear}"
+                               min="1900"
+                               max="2100"
+                               placeholder="Üretim devam ediyorsa boş bırakın">
+                        <span class="field-help">Üretimi devam eden modellerde boş bırakılabilir.</span>
+                    </div>
+
+                </div>
+
+                <div class="year-note">
+                    <strong>Tarih bilgisi:</strong>
+                    İlk uçuş yılı, üretim başlangıç yılı ve hizmete giriş yılı
+                    birbirinden farklı tarihsel verilerdir. Yalnızca güvenilir
+                    kaynaklarla doğrulanmış yılları girin. Üretimi devam eden
+                    modeller için bitiş yılı tahmin edilmemelidir.
+                </div>
+            </section>
+
+            <section class="form-section">
+                <h2 class="section-title">Teknik Özellikler</h2>
+
+                <div class="grid">
+
+                    <div class="field">
+                        <label for="maxSpeed">Azami Hız (km/sa)</label>
+                        <input type="number"
+                               id="maxSpeed"
+                               name="maxSpeed"
+                               th:value="${aircraft.maxSpeed}"
+                               min="0">
+                    </div>
+
+                    <div class="field">
+                        <label for="rangeKm">Menzil (km)</label>
+                        <input type="number"
+                               id="rangeKm"
+                               name="rangeKm"
+                               th:value="${aircraft.rangeKm}"
+                               min="0">
+                    </div>
+
+                    <div class="field">
+                        <label for="serviceCeiling">Servis Tavanı (m)</label>
+                        <input type="number"
+                               id="serviceCeiling"
+                               name="serviceCeiling"
+                               th:value="${aircraft.serviceCeiling}"
+                               min="0">
+                    </div>
+
+                    <div class="field">
+                        <label for="crewCount">Mürettebat Sayısı</label>
+                        <input type="number"
+                               id="crewCount"
+                               name="crewCount"
+                               th:value="${aircraft.crewCount}"
+                               min="0">
+                    </div>
+
+                    <div class="field">
+                        <label for="capacity">Yolcu / Taşıma Kapasitesi</label>
+                        <input type="number"
+                               id="capacity"
+                               name="capacity"
+                               th:value="${aircraft.capacity}"
+                               min="0">
+                    </div>
+
+                </div>
+            </section>
+
+            <section class="form-section">
+                <h2 class="section-title">Görsel ve Bilimsel Açıklama</h2>
+
+                <div class="grid">
+
+                    <div class="field full">
+                        <label for="imageUrl">Uçak Görseli URL</label>
+                        <input type="url"
+                               id="imageUrl"
+                               name="imageUrl"
+                               th:value="${aircraft.imageUrl}"
+                               maxlength="1000"
+                               placeholder="https://...">
+                        <span class="field-help">
+                            İlgili uçak modeline ait doğrulanmış fotoğraf adresini girin.
+                        </span>
+
+                        <div class="image-preview">
+                            <img id="aircraftPreview"
+                                 th:src="${aircraft.imageUrl}"
+                                 alt="Uçak görseli ön izlemesi">
+                            <p id="previewMessage">
+                                Görsel adresi girildiğinde ön izleme burada görüntülenir.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="field full">
+                        <label for="description">Bilimsel ve Teknik Açıklama</label>
+                        <textarea id="description"
+                                  name="description"
+                                  th:text="${aircraft.description}"
+                                  placeholder="Uçağın geliştirilme süreci, tasarım özellikleri, aerodinamik yapısı, motor sistemi, görev profili, teknik kabiliyetleri ve tarihsel gelişimi hakkında doğrulanmış bilgileri girin."></textarea>
+                        <span class="field-help">
+                            Açıklamada teknik verileri, tarihsel bilgileri ve operasyonel özellikleri
+                            güvenilir kaynaklara dayandırın.
+                        </span>
+                    </div>
+
+                </div>
+            </section>
+
+            <div class="form-actions">
+                <a class="cancel-button" th:href="@{/aircraft}">Vazgeç</a>
+                <button type="submit">Uçak Bilgilerini Kaydet</button>
+            </div>
+
+        </form>
+    </section>
+</main>
+
+<script>
+    const imageInput = document.getElementById("imageUrl");
+    const imagePreview = document.getElementById("aircraftPreview");
+    const previewMessage = document.getElementById("previewMessage");
+    const aircraftForm = document.getElementById("aircraftForm");
+
+    const productionStartInput = document.getElementById("productionStartYear");
+    const productionEndInput = document.getElementById("productionEndYear");
+
+    function updateImagePreview() {
+        const url = imageInput.value.trim();
+
+        if (!url) {
+            imagePreview.style.display = "none";
+            previewMessage.textContent =
+                "Görsel adresi girildiğinde ön izleme burada görüntülenir.";
+            previewMessage.style.display = "block";
+            imagePreview.removeAttribute("src");
+            return;
+        }
+
+        imagePreview.onload = function () {
+            imagePreview.style.display = "block";
+            previewMessage.style.display = "none";
+        };
+
+        imagePreview.onerror = function () {
+            imagePreview.style.display = "none";
+            previewMessage.textContent =
+                "Görsel yüklenemedi. Adresi kontrol edin.";
+            previewMessage.style.display = "block";
+        };
+
+        imagePreview.src = url;
+    }
+
+    imageInput.addEventListener("input", updateImagePreview);
+
+    aircraftForm.addEventListener("submit", function (event) {
+        const startYear = productionStartInput.value;
+        const endYear = productionEndInput.value;
+
+        if (startYear && endYear && Number(endYear) < Number(startYear)) {
+            event.preventDefault();
+            alert("Üretim bitiş yılı, başlangıç yılından önce olamaz.");
+            productionEndInput.focus();
+        }
+    });
+
+    updateImagePreview();
+</script>
+
+</body>
+</html>

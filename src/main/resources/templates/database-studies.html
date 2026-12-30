@@ -1,0 +1,967 @@
+
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AEROATLAS SOFTWARE | Veritabanı Çalışmaları</title>
+
+    <style>
+        :root {
+            --navy: #101d35;
+            --navy-light: #1c304e;
+            --red: #c62835;
+            --bg: #f3f5f9;
+            --white: #ffffff;
+            --text: #1d2b40;
+            --muted: #728096;
+            --border: #e5eaf1;
+            --code: #111e34;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .topbar {
+            min-height: 70px;
+            background: var(--navy);
+            padding: 0 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+        }
+
+        .brand {
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+        }
+
+        .brand span {
+            color: #ed4652;
+        }
+
+        .back-btn {
+            background: var(--red);
+            color: white;
+            padding: 11px 16px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: 32px auto;
+            padding: 0 24px;
+        }
+
+        .hero {
+            background: linear-gradient(115deg, #101d35, #263e60);
+            border-radius: 15px;
+            color: white;
+            padding: 32px;
+            margin-bottom: 30px;
+        }
+
+        .hero-label {
+            color: #ff6974;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .hero h1 {
+            font-size: 29px;
+            margin: 13px 0;
+        }
+
+        .hero p {
+            color: #d1dbea;
+            font-size: 14px;
+            line-height: 1.8;
+            max-width: 850px;
+            margin: 0;
+        }
+
+        .section-heading {
+            margin: 34px 0 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--navy);
+            font-size: 21px;
+        }
+
+        .section-heading::before {
+            content: "";
+            width: 4px;
+            height: 23px;
+            background: var(--red);
+            border-radius: 5px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .panel {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 23px;
+            box-shadow: 0 5px 22px rgba(16, 29, 53, .035);
+            min-width: 0;
+        }
+
+        .wide {
+            grid-column: 1 / -1;
+        }
+
+        .panel h2 {
+            color: var(--navy);
+            font-size: 18px;
+            margin: 0 0 13px;
+        }
+
+        .panel h3 {
+            color: var(--navy-light);
+            font-size: 14px;
+            margin: 22px 0 9px;
+        }
+
+        .panel p {
+            color: #627086;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .erd-viewer {
+            width: 100%;
+            height: 650px;
+            overflow: auto;
+            background: #f8fafd;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .erd-viewer img {
+            display: block;
+            width: auto;
+            height: auto;
+            max-width: 100%;
+            max-height: 610px;
+            object-fit: contain;
+        }
+
+        .relationship-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 17px;
+        }
+
+        .relationship {
+            background: #f6f8fb;
+            border-left: 3px solid var(--red);
+            border-radius: 6px;
+            padding: 12px 14px;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .relationship strong {
+            color: var(--navy);
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .key-summary {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 13px;
+            margin: 15px 0;
+        }
+
+        .key-box {
+            background: #f6f8fb;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 17px;
+        }
+
+        .key-box span {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .key-box strong {
+            display: block;
+            color: var(--navy);
+            font-size: 28px;
+            margin-top: 5px;
+        }
+
+        .normalization-item {
+            padding: 13px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .normalization-item:last-child {
+            border-bottom: none;
+        }
+
+        .normalization-item strong {
+            color: var(--navy);
+            font-size: 14px;
+        }
+
+        .normalization-item p {
+            margin: 6px 0 0;
+        }
+
+        .code-label {
+            display: inline-block;
+            background: #edf1f7;
+            color: #3c4e68;
+            padding: 5px 9px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+
+        pre {
+            background: var(--code);
+            color: #e6edf8;
+            border-radius: 9px;
+            padding: 18px;
+            overflow-x: auto;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            line-height: 1.7;
+            white-space: pre;
+            margin: 10px 0 15px;
+        }
+
+        pre code {
+            font-family: Consolas, monospace;
+        }
+
+        .explanation {
+            background: #f6f8fb;
+            border-left: 3px solid #7388a8;
+            padding: 12px 14px;
+            border-radius: 5px;
+            font-size: 12px;
+            line-height: 1.7;
+            color: #53637a;
+            margin-top: 12px;
+        }
+
+        .footer {
+            text-align: center;
+            border-top: 1px solid var(--border);
+            margin-top: 35px;
+            padding: 22px 0;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        @media (max-width: 750px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .wide {
+                grid-column: auto;
+            }
+
+            .relationship-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                padding: 24px;
+            }
+
+            .hero h1 {
+                font-size: 24px;
+            }
+
+            .container {
+                padding: 0 15px;
+            }
+
+            .topbar {
+                padding: 0 16px;
+            }
+
+            .erd-viewer {
+                height: 500px;
+                justify-content: flex-start;
+            }
+
+            .erd-viewer img {
+                max-width: none;
+                max-height: 470px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        AEROATLAS <span>SOFTWARE</span>
+    </div>
+
+    <a th:href="@{/}" class="back-btn">
+        ← Dashboard'a Dön
+    </a>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <div class="hero-label">
+            VERİTABANI TASARIMI VE UYGULAMALARI
+        </div>
+
+        <h1>Veritabanı Çalışmaları</h1>
+
+        <p>
+            AeroAtlas projesinde kullanılan ilişkisel veritabanı
+            yapısı, tablolar arasındaki bağlantılar, normalizasyon
+            işlemleri ve PostgreSQL üzerinde gerçekleştirilen
+            veritabanı programlama örnekleri bu bölümde açıklanmaktadır.
+        </p>
+    </section>
+
+
+    <!-- ER DIAGRAM -->
+
+    <h2 class="section-heading">Veri Modelleme</h2>
+
+    <section class="grid">
+
+        <article class="panel wide">
+            <h2>ER Diyagramı ve Tablo İlişkileri</h2>
+
+            <p>
+                AeroAtlas veritabanı, uçak bilgilerinin, üreticilerin,
+                operatörlerin ve kullanıcı işlemlerinin ilişkisel
+                olarak yönetilmesini sağlar.
+            </p>
+
+            <div class="erd-viewer">
+                <img
+                        th:src="@{/images/aeroatlas-erd.png}"
+                        alt="AeroAtlas Veritabanı ER Diyagramı">
+            </div>
+
+            <h3>Tablolar Arasındaki İlişkiler</h3>
+
+            <div class="relationship-grid">
+
+                <div class="relationship">
+                    <strong>country → manufacturer</strong>
+                    1:N — Bir ülkeye birden fazla üretici bağlı olabilir.
+                </div>
+
+                <div class="relationship">
+                    <strong>country → operator</strong>
+                    1:N — Bir ülkede birden fazla operatör bulunabilir.
+                </div>
+
+                <div class="relationship">
+                    <strong>manufacturer → aircraft</strong>
+                    1:N — Bir üretici birden fazla uçak modeli üretebilir.
+                </div>
+
+                <div class="relationship">
+                    <strong>aircraft_category → aircraft</strong>
+                    1:N — Bir kategori birden fazla uçağı sınıflandırabilir.
+                </div>
+
+                <div class="relationship">
+                    <strong>aircraft → aircraft_operator</strong>
+                    1:N — Bir uçak birden fazla operatör eşleştirmesinde bulunabilir.
+                </div>
+
+                <div class="relationship">
+                    <strong>operator → aircraft_operator</strong>
+                    1:N — Bir operatör birden fazla uçakla eşleştirilebilir.
+                </div>
+
+                <div class="relationship">
+                    <strong>aircraft → aircraft_source</strong>
+                    1:N — Bir uçağa birden fazla kaynak kaydı bağlanabilir.
+                </div>
+
+                <div class="relationship">
+                    <strong>source → aircraft_source</strong>
+                    1:N — Bir kaynak birden fazla uçakla ilişkilendirilebilir.
+                </div>
+
+                <div class="relationship">
+                    <strong>app_user → user_favorite_aircraft</strong>
+                    1:N — Bir kullanıcı birden fazla uçağı favorilerine ekleyebilir.
+                </div>
+
+                <div class="relationship">
+                    <strong>aircraft → user_favorite_aircraft</strong>
+                    1:N — Bir uçak farklı kullanıcıların favorilerinde bulunabilir.
+                </div>
+
+            </div>
+
+            <div class="explanation">
+                aircraft ile operator arasındaki N:N ilişki
+                aircraft_operator ara tablosuyla; aircraft ile source
+                arasındaki N:N ilişki aircraft_source ara tablosuyla
+                kurulmaktadır. Kullanıcıların favori uçak ilişkisi de
+                user_favorite_aircraft tablosuyla yönetilmektedir.
+            </div>
+        </article>
+
+
+        <!-- NORMALIZATION -->
+
+        <article class="panel">
+            <h2>Normalizasyon</h2>
+
+            <div class="normalization-item">
+                <strong>1NF – Birinci Normal Form</strong>
+                <p>
+                    Her sütunda tek bir atomik değer tutulur.
+                    Tekrarlayan gruplar ve çoklu değerler aynı hücrede
+                    saklanmaz.
+                </p>
+            </div>
+
+            <div class="normalization-item">
+                <strong>2NF – İkinci Normal Form</strong>
+                <p>
+                    Tablo 1NF koşulunu sağlar. Anahtar olmayan alanlar
+                    birleşik anahtarın tamamına bağlıdır.
+                </p>
+            </div>
+
+            <div class="normalization-item">
+                <strong>3NF – Üçüncü Normal Form</strong>
+                <p>
+                    Tablo 2NF koşulunu sağlar. Anahtar olmayan alanlar
+                    arasında geçişli bağımlılık bulunmaz.
+                </p>
+            </div>
+
+            <div class="explanation">
+                AeroAtlas'ta üretici ve ülke bilgilerinin ayrı
+                tablolarda tutulması, uçak-operatör ilişkisinin ara
+                tabloyla modellenmesi veri tekrarını azaltır.
+            </div>
+        </article>
+
+
+        <!-- PK FK -->
+
+        <article class="panel">
+            <h2>Primary Key ve Foreign Key</h2>
+
+            <div class="key-summary">
+                <div class="key-box">
+                    <span>Primary Key</span>
+                    <strong>12</strong>
+                </div>
+
+                <div class="key-box">
+                    <span>Foreign Key</span>
+                    <strong>10</strong>
+                </div>
+            </div>
+
+            <p>
+                Veritabanı sorgularıyla yapılan kontrolde toplam
+                12 Primary Key ve 10 Foreign Key kısıtı tespit edilmiştir.
+            </p>
+
+            <p>
+                Primary Key kayıtları benzersiz olarak tanımlar.
+                Foreign Key ise tablolar arasında referans bütünlüğü
+                sağlar.
+            </p>
+
+            <div class="explanation">
+                aircraft tablosundaki manufacturer_id ve category_id
+                alanları; manufacturer ve aircraft_category tablolarına
+                bağlanır. Ara tablolar da ilgili ana tabloların
+                kayıtlarını birbirine bağlar.
+            </div>
+        </article>
+
+    </section>
+
+
+    <!-- NORMALIZATION SQL -->
+
+    <h2 class="section-heading">Normalizasyon SQL İşlemleri</h2>
+
+    <section class="grid">
+
+        <article class="panel wide">
+            <h2>1NF – Tablo ve Sütunları İnceleme</h2>
+
+            <p>
+                information_schema.columns kullanılarak tabloların
+                sütun isimleri ve veri tipleri incelenir.
+            </p>
+
+            <span class="code-label">PostgreSQL</span>
+
+            <pre><code>SELECT
+    table_name,
+    column_name,
+    data_type
+FROM information_schema.columns
+WHERE table_schema = 'public'
+AND table_name IN (
+    'country',
+    'manufacturer',
+    'aircraft_category',
+    'aircraft',
+    'operator',
+    'aircraft_operator',
+    'app_user',
+    'operation_log'
+)
+ORDER BY table_name, ordinal_position;</code></pre>
+        </article>
+
+
+        <article class="panel wide">
+            <h2>Primary Key, Foreign Key ve Constraint Kontrolü</h2>
+
+            <p>
+                Tablolarda tanımlı olan anahtar ve kısıt bilgilerini
+                görüntülemek için kullanılır.
+            </p>
+
+            <pre><code>SELECT
+    tc.table_name,
+    tc.constraint_name,
+    tc.constraint_type,
+    kcu.column_name
+FROM information_schema.table_constraints tc
+LEFT JOIN information_schema.key_column_usage kcu
+    ON tc.constraint_name = kcu.constraint_name
+    AND tc.table_schema = kcu.table_schema
+    AND tc.table_name = kcu.table_name
+WHERE tc.table_schema = 'public'
+AND tc.table_name IN (
+    'country',
+    'manufacturer',
+    'aircraft_category',
+    'aircraft',
+    'operator',
+    'aircraft_operator',
+    'app_user',
+    'operation_log'
+)
+ORDER BY tc.table_name, tc.constraint_type;</code></pre>
+        </article>
+
+
+        <article class="panel">
+            <h2>Tekrarlayan Kayıtları Kontrol Etme</h2>
+
+            <p>
+                Aynı üreticiye ait aynı model adının birden fazla
+                kez kayıtlı olup olmadığı kontrol edilir.
+            </p>
+
+            <pre><code>SELECT
+    manufacturer_id,
+    model_name,
+    COUNT(*)
+FROM aircraft
+GROUP BY manufacturer_id, model_name
+HAVING COUNT(*) > 1;</code></pre>
+        </article>
+
+
+        <article class="panel">
+            <h2>UNIQUE Kısıtı</h2>
+
+            <p>
+                Üretici ve model adı kombinasyonunun tekrar
+                eklenmesini engeller.
+            </p>
+
+            <pre><code>ALTER TABLE aircraft
+ADD CONSTRAINT uq_aircraft_manufacturer_model
+UNIQUE (manufacturer_id, model_name);</code></pre>
+
+            <div class="explanation">
+                Bu UNIQUE kısıtı veritabanında zaten oluşturulmuştur.
+                Kod burada uygulanan bütünlük kuralını göstermek
+                amacıyla sunulmaktadır; tekrar çalıştırılmamalıdır.
+            </div>
+        </article>
+
+    </section>
+
+
+    <!-- DATABASE PROGRAMMING -->
+
+    <h2 class="section-heading">PostgreSQL Programlama Örnekleri</h2>
+
+    <section class="grid">
+
+        <!-- PROCEDURE -->
+
+        <article class="panel wide">
+            <h2>Stored Procedure – Uçak Ekleme</h2>
+
+            <p>
+                sp_aircraft_add prosedürü, uçak modelinin boş olup
+                olmadığını, üreticinin ve kategorinin varlığını ve
+                aynı üreticiye ait aynı modelin daha önce eklenip
+                eklenmediğini kontrol eder.
+            </p>
+
+            <pre><code>CREATE OR REPLACE PROCEDURE sp_aircraft_add(
+    p_model_name VARCHAR(50),
+    p_manufacturer_id INTEGER,
+    p_category_id INTEGER,
+    p_first_flight_year SMALLINT,
+    p_max_speed INTEGER,
+    p_range_km INTEGER,
+    p_service_ceiling INTEGER,
+    p_crew_count SMALLINT,
+    p_capacity INTEGER,
+    p_description TEXT,
+    p_image_url TEXT
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+
+    IF p_model_name IS NULL OR TRIM(p_model_name) = '' THEN
+        RAISE EXCEPTION 'Ucak modeli bos olamaz!';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM manufacturer
+        WHERE manufacturer_id = p_manufacturer_id
+    ) THEN
+        RAISE EXCEPTION 'Uretici bulunamadi!';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM aircraft_category
+        WHERE category_id = p_category_id
+    ) THEN
+        RAISE EXCEPTION 'Kategori bulunamadi!';
+    END IF;
+
+    IF EXISTS (
+        SELECT 1 FROM aircraft
+        WHERE LOWER(model_name) = LOWER(p_model_name)
+        AND manufacturer_id = p_manufacturer_id
+    ) THEN
+        RAISE EXCEPTION 'Bu ucak modeli zaten mevcut!';
+    END IF;
+
+    INSERT INTO aircraft (
+        model_name, manufacturer_id, category_id,
+        first_flight_year, max_speed, range_km,
+        service_ceiling, crew_count, capacity,
+        description, image_url
+    )
+    VALUES (
+        p_model_name, p_manufacturer_id, p_category_id,
+        p_first_flight_year, p_max_speed, p_range_km,
+        p_service_ceiling, p_crew_count, p_capacity,
+        p_description, p_image_url
+    );
+
+    RAISE NOTICE 'Ucak basariyla eklendi!';
+
+END;
+$$;</code></pre>
+
+            <h3>Procedure Çağırma</h3>
+
+            <pre><code>CALL sp_aircraft_add(
+    'airbus a330-200',
+    1,
+    2,
+    1992,
+    880,
+    13450,
+    12500,
+    2,
+    375,
+    'Stored procedure test kaydi.',
+    NULL
+);</code></pre>
+
+            <div class="explanation">
+                Bu kod, proje SQL dosyasında bulunan sp_aircraft_add
+                prosedürünün örneğidir. Aynı test kaydını tekrar
+                eklemeye çalışmak duplicate kontrolüne takılabilir.
+            </div>
+        </article>
+
+
+        <!-- TRIGGER -->
+
+        <article class="panel wide">
+            <h2>Trigger – İşlem Geçmişini Kaydetme</h2>
+
+            <p>
+                Aircraft tablosunda INSERT, UPDATE veya DELETE
+                işlemi gerçekleştiğinde operation_log tablosuna
+                otomatik kayıt ekler.
+            </p>
+
+            <pre><code>CREATE OR REPLACE FUNCTION fn_aircraft_log()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+
+    IF TG_OP = 'INSERT' THEN
+
+        INSERT INTO operation_log (
+            table_name,
+            operation_type,
+            record_id,
+            details
+        )
+        VALUES (
+            'aircraft',
+            'INSERT',
+            NEW.aircraft_id,
+            'Yeni ucak eklendi: ' || NEW.model_name
+        );
+
+        RETURN NEW;
+
+    ELSIF TG_OP = 'UPDATE' THEN
+
+        INSERT INTO operation_log (
+            table_name,
+            operation_type,
+            record_id,
+            details
+        )
+        VALUES (
+            'aircraft',
+            'UPDATE',
+            NEW.aircraft_id,
+            'Ucak guncellendi: ' || OLD.model_name
+        );
+
+        RETURN NEW;
+
+    ELSIF TG_OP = 'DELETE' THEN
+
+        INSERT INTO operation_log (
+            table_name,
+            operation_type,
+            record_id,
+            details
+        )
+        VALUES (
+            'aircraft',
+            'DELETE',
+            OLD.aircraft_id,
+            'Ucak silindi: ' || OLD.model_name
+        );
+
+        RETURN OLD;
+
+    END IF;
+
+    RETURN NULL;
+
+END;
+$$;
+
+CREATE TRIGGER trg_aircraft_log
+AFTER INSERT OR UPDATE OR DELETE
+ON aircraft
+FOR EACH ROW
+EXECUTE FUNCTION fn_aircraft_log();</code></pre>
+
+            <div class="explanation">
+                NEW eklenen veya güncellenen satırı, OLD güncelleme
+                öncesindeki veya silinen satırı temsil eder.
+                TG_OP gerçekleşen işlemin türünü belirtir.
+            </div>
+        </article>
+
+
+        <!-- FUNCTION -->
+
+        <article class="panel wide">
+            <h2>Function – Trigger Fonksiyonu</h2>
+
+            <p>
+                PostgreSQL'de trigger işlemlerini gerçekleştirmek için
+                RETURNS TRIGGER türünde fonksiyon kullanılır.
+                AeroAtlas projesinde fn_aircraft_log() fonksiyonu,
+                aircraft tablosundaki değişiklikleri operation_log
+                tablosuna kaydetmek için oluşturulmuştur.
+            </p>
+
+            <div class="explanation">
+                fn_aircraft_log() fonksiyonunun tam kodu yukarıdaki
+                Trigger bölümünde verilmiştir. Aynı kodu tekrar
+                tanımlamak yerine burada fonksiyonun görevi açıklanmıştır.
+            </div>
+        </article>
+
+
+        <!-- CURSOR -->
+
+        <article class="panel wide">
+            <h2>Cursor – Uçakları Sırayla Listeleme</h2>
+
+            <p>
+                Cursor, SELECT sorgusunun döndürdüğü kayıtları
+                tek tek okumak ve işlemek için kullanılır.
+                Bu örnekte aircraft tablosundaki uçaklar sırayla
+                okunmaktadır.
+            </p>
+
+            <pre><code>DO $$
+DECLARE
+    aircraft_cursor CURSOR FOR
+        SELECT
+            aircraft_id,
+            model_name
+        FROM aircraft
+        ORDER BY aircraft_id;
+
+    v_id INTEGER;
+    v_model VARCHAR(50);
+
+BEGIN
+    OPEN aircraft_cursor;
+
+    LOOP
+        FETCH aircraft_cursor INTO v_id, v_model;
+
+        EXIT WHEN NOT FOUND;
+
+        RAISE NOTICE 'Ucak ID: %, Model: %',
+            v_id, v_model;
+    END LOOP;
+
+    CLOSE aircraft_cursor;
+END;
+$$;</code></pre>
+
+            <div class="explanation">
+                OPEN cursor'ı açar. FETCH sıradaki kaydı getirir.
+                NOT FOUND yeni kayıt kalmadığını belirtir.
+                CLOSE cursor'ı kapatır. RAISE NOTICE sonuçları
+                mesaj alanında gösterir.
+            </div>
+        </article>
+
+
+        <!-- VIEW -->
+
+        <article class="panel wide">
+            <h2>View – Uçak Detaylarını Görüntüleme</h2>
+
+            <p>
+                vw_aircraft_details görünümü; aircraft,
+                manufacturer ve aircraft_category tablolarındaki
+                bilgileri bir araya getirir.
+            </p>
+
+            <pre><code>CREATE OR REPLACE VIEW vw_aircraft_details AS
+SELECT
+    a.aircraft_id,
+    a.model_name,
+    m.name AS manufacturer,
+    c.category_name,
+    c.aircraft_type,
+    a.max_speed,
+    a.range_km
+FROM aircraft a
+JOIN manufacturer m
+    ON a.manufacturer_id = m.manufacturer_id
+JOIN aircraft_category c
+    ON a.category_id = c.category_id;
+
+SELECT *
+FROM vw_aircraft_details
+ORDER BY model_name;</code></pre>
+
+            <div class="explanation">
+                View, veritabanında saklanan bir sorgu tanımıdır.
+                Her çağrıldığında ilişkili tablolardaki güncel
+                verileri görüntüler.
+            </div>
+        </article>
+
+
+        <!-- PACKAGE -->
+
+        <article class="panel wide">
+            <h2>Package – PostgreSQL Hakkında</h2>
+
+            <p>
+                PostgreSQL, Oracle PL/SQL'deki CREATE PACKAGE ve
+                CREATE PACKAGE BODY yapısını yerel olarak desteklemez.
+                Bu nedenle AeroAtlas projesinde Oracle tarzı bir
+                Package tanımı kullanılmamıştır.
+            </p>
+
+            <div class="explanation">
+                Benzer bir düzenleme PostgreSQL'de SCHEMA,
+                FUNCTION ve PROCEDURE yapıları kullanılarak
+                gerçekleştirilebilir.
+            </div>
+        </article>
+
+    </section>
+
+
+    <footer class="footer">
+        © 2026 AEROATLAS SOFTWARE · Veritabanı Çalışmaları
+    </footer>
+
+</main>
+
+</body>
+</html>

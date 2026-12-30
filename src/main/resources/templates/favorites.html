@@ -1,0 +1,501 @@
+
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Favori Uçaklarım | AeroAtlas Software</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f5f9;
+            color: #17243b;
+        }
+
+        header {
+            background: #101d35;
+            padding: 22px 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .brand {
+            color: white;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+        }
+
+        .brand span {
+            color: #e13a46;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        header a:hover {
+            color: #e13a46;
+        }
+
+        main {
+            width: 90%;
+            max-width: 1250px;
+            margin: 40px auto;
+            min-height: 65vh;
+        }
+
+        .page-heading {
+            margin-bottom: 28px;
+        }
+
+        .page-heading h1 {
+            font-size: 29px;
+            color: #101d35;
+            margin-bottom: 8px;
+        }
+
+        .page-heading p {
+            color: #718096;
+            font-size: 13px;
+        }
+
+        .favorite-count {
+            display: inline-block;
+            margin-top: 13px;
+            background: #fff0f1;
+            color: #c62835;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .message {
+            padding: 13px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .success {
+            background: #e8f5e9;
+            color: #247638;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #b71c1c;
+        }
+
+        .favorite-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 22px;
+        }
+
+        .favorite-card {
+            background: white;
+            border: 1px solid #e6ebf2;
+            border-radius: 13px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(16, 29, 53, .05);
+            transition: .25s;
+        }
+
+        .favorite-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(16, 29, 53, .10);
+        }
+
+        .aircraft-image-wrapper {
+            height: 180px;
+            background: #f5f7fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .aircraft-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 10px;
+        }
+
+        .image-placeholder {
+            color: #718096;
+            font-size: 12px;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .card-content {
+            padding: 21px;
+        }
+
+        .aircraft-name {
+            font-size: 19px;
+            color: #101d35;
+            font-weight: 800;
+            margin-bottom: 14px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 0;
+            border-bottom: 1px solid #edf0f5;
+            font-size: 12px;
+        }
+
+        .info-label {
+            color: #718096;
+        }
+
+        .info-value {
+            color: #17243b;
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 9px;
+            margin-top: 19px;
+            flex-wrap: wrap;
+        }
+
+        .button {
+            flex: 1;
+            min-width: 105px;
+            padding: 10px 12px;
+            border: none;
+            border-radius: 7px;
+            text-align: center;
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .detail-button {
+            background: #101d35;
+            color: white;
+        }
+
+        .detail-button:hover {
+            background: #1b2d49;
+        }
+
+        .remove-button {
+            background: #c62835;
+            color: white;
+        }
+
+        .remove-button:hover {
+            background: #a91e2a;
+        }
+
+        .empty-state {
+            background: white;
+            border: 1px solid #e6ebf2;
+            border-radius: 13px;
+            padding: 65px 20px;
+            text-align: center;
+        }
+
+        .empty-icon {
+            font-size: 45px;
+            margin-bottom: 17px;
+        }
+
+        .empty-state h2 {
+            color: #101d35;
+            font-size: 21px;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #718096;
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
+
+        .explore-button {
+            display: inline-block;
+            background: #c62835;
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        footer {
+            background: white;
+            border-top: 1px solid #e6ebf2;
+            padding: 23px;
+            text-align: center;
+            color: #718096;
+            font-size: 11px;
+        }
+
+        footer strong {
+            color: #101d35;
+        }
+
+        @media(max-width: 550px) {
+            main {
+                width: 92%;
+                margin: 25px auto;
+            }
+
+            .page-heading h1 {
+                font-size: 24px;
+            }
+
+            header {
+                padding: 18px 4%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="brand">
+        AEROATLAS <span>SOFTWARE</span>
+    </div>
+
+    <a th:href="@{/aircraft}">
+        ← Uçak Listesine Dön
+    </a>
+
+</header>
+
+<main>
+
+    <section class="page-heading">
+
+        <h1>★ Favori Uçaklarım</h1>
+
+        <p>
+            Beğendiğiniz ve daha sonra incelemek istediğiniz uçaklar.
+        </p>
+
+        <span class="favorite-count"
+              th:text="${#lists.size(favorites)} + ' favori uçak'">
+            0 favori uçak
+        </span>
+
+    </section>
+
+    <!-- BAŞARI MESAJI -->
+
+    <div th:if="${successMessage}"
+         class="message success"
+         th:text="${successMessage}">
+    </div>
+
+    <!-- HATA MESAJI -->
+
+    <div th:if="${errorMessage}"
+         class="message error"
+         th:text="${errorMessage}">
+    </div>
+
+    <!-- FAVORİ UÇAKLAR -->
+
+    <section class="favorite-grid"
+             th:if="${!#lists.isEmpty(favorites)}">
+
+        <article class="favorite-card"
+                 th:each="favorite : ${favorites}">
+
+            <!-- UÇAK GÖRSELİ -->
+
+            <div class="aircraft-image-wrapper">
+
+                <img
+                        th:if="${favorite.aircraft.imageUrl != null
+                        and !#strings.isEmpty(favorite.aircraft.imageUrl)}"
+                        th:src="${favorite.aircraft.imageUrl}"
+                        th:alt="${favorite.aircraft.modelName}"
+                        class="aircraft-image"
+                        onerror="this.style.display='none';
+                    this.nextElementSibling.style.display='block';">
+
+                <div class="image-placeholder"
+                     th:style="${favorite.aircraft.imageUrl != null
+                        and !#strings.isEmpty(favorite.aircraft.imageUrl)}
+                        ? 'display:none' : 'display:block'">
+
+                    Uçak görseli bulunmuyor.
+
+                </div>
+
+            </div>
+
+            <div class="card-content">
+
+                <!-- MODEL -->
+
+                <h2 class="aircraft-name"
+                    th:text="${favorite.aircraft.modelName}">
+                    Uçak Modeli
+                </h2>
+
+                <!-- ÜRETİCİ -->
+
+                <div class="info-row">
+
+                    <span class="info-label">Üretici</span>
+
+                    <span class="info-value"
+                          th:text="${favorite.aircraft.manufacturer != null
+                            ? favorite.aircraft.manufacturer.name
+                            : 'Belirtilmemiş'}">
+                        Üretici
+                    </span>
+
+                </div>
+
+                <!-- KATEGORİ -->
+
+                <div class="info-row">
+
+                    <span class="info-label">Kategori</span>
+
+                    <span class="info-value"
+                          th:text="${favorite.aircraft.category != null
+                            ? favorite.aircraft.category.categoryName
+                            : 'Belirtilmemiş'}">
+                        Kategori
+                    </span>
+
+                </div>
+
+                <!-- AZAMİ HIZ -->
+
+                <div class="info-row">
+
+                    <span class="info-label">Azami Hız</span>
+
+                    <span class="info-value"
+                          th:text="${favorite.aircraft.maxSpeed != null
+                            ? favorite.aircraft.maxSpeed + ' km/sa'
+                            : 'Belirtilmemiş'}">
+                        -
+                    </span>
+
+                </div>
+
+                <!-- MENZİL -->
+
+                <div class="info-row">
+
+                    <span class="info-label">Menzil</span>
+
+                    <span class="info-value"
+                          th:text="${favorite.aircraft.rangeKm != null
+                            ? favorite.aircraft.rangeKm + ' km'
+                            : 'Belirtilmemiş'}">
+                        -
+                    </span>
+
+                </div>
+
+                <!-- BUTONLAR -->
+
+                <div class="card-actions">
+
+                    <a class="button detail-button"
+                       th:href="@{/aircraft/{id}(id=${favorite.aircraft.aircraftId})}">
+
+                        Detayları Gör
+
+                    </a>
+
+                    <form method="post"
+                          th:action="@{/favorites/toggle/{id}(id=${favorite.aircraft.aircraftId})}"
+                          style="flex:1; display:flex;">
+
+                        <input type="hidden"
+                               th:name="${_csrf.parameterName}"
+                               th:value="${_csrf.token}">
+
+                        <button type="submit"
+                                class="button remove-button">
+
+                            ★ Favoriden Çıkar
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </article>
+
+    </section>
+
+    <!-- FAVORİ LİSTESİ BOŞSA -->
+
+    <section class="empty-state"
+             th:if="${#lists.isEmpty(favorites)}">
+
+        <div class="empty-icon">☆</div>
+
+        <h2>Henüz Favori Uçağınız Yok</h2>
+
+        <p>
+            Uçakları inceleyerek beğendiğiniz modelleri
+            favorilerinize ekleyebilirsiniz.
+        </p>
+
+        <a th:href="@{/aircraft}"
+           class="explore-button">
+
+            Uçakları Keşfet
+
+        </a>
+
+    </section>
+
+</main>
+
+<footer>
+
+    © 2026 <strong>AEROATLAS SOFTWARE</strong>
+
+    <br>
+
+    Sivil ve Askerî Uçak Bilgi ve Yönetim Sistemi
+
+</footer>
+
+</body>
+</html>

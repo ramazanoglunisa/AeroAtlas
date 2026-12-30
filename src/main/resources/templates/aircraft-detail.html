@@ -1,0 +1,854 @@
+
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101d35">
+
+    <title th:text="${aircraft.modelName} + ' | AeroAtlas Software'">
+        Uçak Detayı | AeroAtlas Software
+    </title>
+
+    <style>
+        :root {
+            --navy: #101d35;
+            --navy-light: #1b2d49;
+            --red: #c62835;
+            --red-light: #e13a46;
+            --background: #f3f5f9;
+            --white: #ffffff;
+            --text: #17243b;
+            --muted: #718096;
+            --border: #e6ebf2;
+            --shadow: 0 8px 28px rgba(16, 29, 53, .06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .topbar {
+            min-height: 76px;
+            background: var(--navy);
+            color: white;
+            padding: 16px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, .12);
+        }
+
+        .brand {
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: 1.6px;
+        }
+
+        .brand span {
+            color: var(--red-light);
+        }
+
+        .back-link {
+            color: white;
+            text-decoration: none;
+            border: 1px solid #68758b;
+            padding: 9px 15px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: bold;
+            transition: .2s;
+        }
+
+        .back-link:hover {
+            background: var(--red);
+            border-color: var(--red);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 35px auto;
+        }
+
+        .heading {
+            margin-bottom: 24px;
+        }
+
+        .heading-label {
+            color: var(--red);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .heading h1 {
+            font-size: clamp(25px, 4vw, 34px);
+            color: var(--navy);
+            font-weight: 800;
+            margin-bottom: 7px;
+            line-height: 1.3;
+        }
+
+        .heading p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .detail-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 29px;
+            box-shadow: var(--shadow);
+            margin-bottom: 23px;
+        }
+
+        .image-wrapper {
+            width: 100%;
+            min-height: 280px;
+            max-height: 480px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #f5f7fa;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            margin-bottom: 30px;
+        }
+
+        .aircraft-image {
+            display: block;
+            width: 100%;
+            max-height: 460px;
+            object-fit: contain;
+        }
+
+        .image-placeholder {
+            padding: 50px 20px;
+            color: var(--muted);
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .section-title {
+            font-size: 19px;
+            color: var(--navy);
+            font-weight: 800;
+            margin-bottom: 21px;
+            padding-left: 12px;
+            border-left: 4px solid var(--red);
+        }
+
+        .section-description {
+            color: var(--muted);
+            font-size: 12px;
+            margin: -12px 0 20px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .info-item {
+            background: #f6f8fb;
+            border: 1px solid #edf0f5;
+            padding: 18px;
+            border-radius: 10px;
+            min-width: 0;
+            transition: .2s;
+        }
+
+        .info-item:hover {
+            border-color: #d6deea;
+            transform: translateY(-2px);
+        }
+
+        .info-label {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 7px;
+            letter-spacing: .2px;
+        }
+
+        .info-value {
+            display: block;
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--navy);
+            overflow-wrap: anywhere;
+        }
+
+        .info-value small {
+            display: block;
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        .description {
+            color: #46556d;
+            font-size: 14px;
+            line-height: 2;
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+        }
+
+        .technical-note {
+            margin-top: 20px;
+            padding: 15px 17px;
+            border-left: 4px solid var(--red);
+            border-radius: 8px;
+            background: #f6f8fb;
+            color: #526078;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .technical-note strong {
+            color: var(--navy);
+        }
+
+        .empty-description {
+            color: var(--muted);
+            font-style: italic;
+        }
+
+        /* FAVORİ İŞLEMLERİ */
+
+        .aircraft-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+            margin-bottom: 22px;
+        }
+
+        .action-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 19px;
+            border: none;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .favorite-button {
+            background: var(--red);
+            color: white;
+        }
+
+        .favorite-button:hover {
+            background: #a91e2a;
+            transform: translateY(-2px);
+        }
+
+        .favorites-link {
+            background: var(--navy);
+            color: white;
+        }
+
+        .favorites-link:hover {
+            background: var(--navy-light);
+            transform: translateY(-2px);
+        }
+
+        .flash-message {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin: 0 0 18px;
+            font-size: 13px;
+        }
+
+        .flash-success {
+            background: #e8f5e9;
+            color: #247638;
+        }
+
+        .flash-error {
+            background: #ffebee;
+            color: #b71c1c;
+        }
+
+        /* TABLOLAR */
+
+        .operator-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .operator-table {
+            width: 100%;
+            min-width: 650px;
+            border-collapse: collapse;
+        }
+
+        .operator-table th,
+        .operator-table td {
+            padding: 14px 15px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            font-size: 12px;
+        }
+
+        .operator-table th {
+            background: #f5f7fa;
+            color: #34445f;
+            font-weight: 800;
+        }
+
+        .operator-table td {
+            color: #526078;
+        }
+
+        .operator-table tbody tr:hover {
+            background: #fafbfc;
+        }
+
+        /* VERİ KAYNAKLARI */
+
+        .source-link {
+            color: var(--red);
+            font-weight: 700;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .source-link:hover {
+            color: var(--red-light);
+            text-decoration: underline;
+        }
+
+        .source-type {
+            display: inline-block;
+            padding: 5px 9px;
+            background: #f0f3f8;
+            color: var(--navy);
+            border-radius: 5px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .empty {
+            color: var(--muted);
+            padding: 15px 0;
+            font-size: 13px;
+        }
+
+        /* FOOTER */
+
+        .footer {
+            border-top: 1px solid var(--border);
+            padding: 22px 0;
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .footer strong {
+            color: var(--navy);
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 850px) {
+            .info-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .detail-card {
+                padding: 22px;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .topbar {
+                padding: 15px 4%;
+                flex-wrap: wrap;
+            }
+
+            .brand {
+                font-size: 15px;
+            }
+
+            .back-link {
+                font-size: 11px;
+                padding: 8px 10px;
+            }
+
+            .container {
+                width: 92%;
+                margin: 23px auto;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+                gap: 11px;
+            }
+
+            .detail-card {
+                padding: 18px;
+            }
+
+            .image-wrapper {
+                min-height: 190px;
+            }
+
+            .section-title {
+                font-size: 17px;
+            }
+
+            .footer {
+                flex-direction: column;
+                line-height: 1.6;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ÜST MENÜ -->
+
+<header class="topbar">
+
+    <div class="brand">
+        AEROATLAS <span>SOFTWARE</span>
+    </div>
+
+    <a th:href="@{/aircraft}" class="back-link">
+        ← Uçak Listesine Dön
+    </a>
+
+</header>
+
+<main class="container">
+
+    <!-- SAYFA BAŞLIĞI -->
+
+    <section class="heading">
+
+        <div class="heading-label">
+            AEROATLAS UÇAK VERİTABANI
+        </div>
+
+        <h1 th:text="${aircraft.modelName}">
+            Uçak Modeli
+        </h1>
+
+        <!-- FAVORİ BUTONLARI -->
+
+        <div class="aircraft-actions">
+
+            <form method="post"
+                  th:action="@{/favorites/toggle/{id}(id=${aircraft.aircraftId})}">
+
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <button type="submit"
+                        class="action-button favorite-button"
+                        th:text="${isFavorite ? '★ Favorilerden Çıkar' : '☆ Favorilere Ekle'}">
+                    ☆ Favorilere Ekle
+                </button>
+
+            </form>
+
+            <a th:href="@{/favorites}"
+               class="action-button favorites-link">
+                ★ Favorilerimi Gör
+            </a>
+
+        </div>
+
+        <!-- İŞLEM MESAJLARI -->
+
+        <div th:if="${successMessage}"
+             class="flash-message flash-success"
+             th:text="${successMessage}">
+        </div>
+
+        <div th:if="${errorMessage}"
+             class="flash-message flash-error"
+             th:text="${errorMessage}">
+        </div>
+
+        <p>
+            Uçağın tarihsel gelişimi, teknik özellikleri ve operasyonel kullanım bilgileri
+        </p>
+
+    </section>
+
+    <!-- GENEL BİLGİLER VE TEKNİK ÖZELLİKLER -->
+
+    <section class="detail-card">
+
+        <div class="image-wrapper">
+
+            <img
+                    th:if="${aircraft.imageUrl != null and !#strings.isEmpty(aircraft.imageUrl)}"
+                    th:src="${aircraft.imageUrl}"
+                    th:alt="${aircraft.modelName} + ' uçak görseli'"
+                    class="aircraft-image"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+
+            <div class="image-placeholder"
+                 th:style="${aircraft.imageUrl != null and !#strings.isEmpty(aircraft.imageUrl)}
+                    ? 'display:none' : 'display:block'">
+
+                Bu uçak için henüz görüntülenebilir bir görsel bulunmuyor.
+
+            </div>
+
+        </div>
+
+        <h2 class="section-title">
+            Genel Bilgiler
+        </h2>
+
+        <div class="info-grid">
+
+            <div class="info-item">
+                <span class="info-label">Uçak Modeli</span>
+                <span class="info-value" th:text="${aircraft.modelName}">
+                    Model
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Üretici</span>
+                <span class="info-value"
+                      th:text="${aircraft.manufacturer != null ? aircraft.manufacturer.name : 'Belirtilmemiş'}">
+                    Üretici
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Kategori</span>
+                <span class="info-value"
+                      th:text="${aircraft.category != null ? aircraft.category.categoryName : 'Belirtilmemiş'}">
+                    Kategori
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">İlk Uçuş Yılı</span>
+                <span class="info-value"
+                      th:text="${aircraft.firstFlightYear != null ? aircraft.firstFlightYear : 'Belirtilmemiş'}">
+                    -
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Üretim Başlangıç Yılı</span>
+                <span class="info-value"
+                      th:text="${aircraft.productionStartYear != null ? aircraft.productionStartYear : 'Belirtilmemiş'}">
+                    -
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Üretim Bitiş Yılı</span>
+                <span class="info-value"
+                      th:text="${aircraft.productionEndYear != null
+                        ? aircraft.productionEndYear
+                        : (aircraft.productionStartYear != null
+                            ? 'Devam ediyor / Bitiş yılı bilinmiyor'
+                            : 'Belirtilmemiş')}">
+                    -
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Azami Hız</span>
+                <span class="info-value"
+                      th:text="${aircraft.maxSpeed != null ? aircraft.maxSpeed + ' km/sa' : 'Belirtilmemiş'}">
+                    -
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Menzil</span>
+                <span class="info-value"
+                      th:text="${aircraft.rangeKm != null ? aircraft.rangeKm + ' km' : 'Belirtilmemiş'}">
+                    -
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Servis Tavanı</span>
+                <span class="info-value"
+                      th:text="${aircraft.serviceCeiling != null ? aircraft.serviceCeiling + ' m' : 'Belirtilmemiş'}">
+                    -
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Mürettebat</span>
+                <span class="info-value"
+                      th:text="${aircraft.crewCount != null ? aircraft.crewCount : 'Belirtilmemiş'}">
+                    -
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Yolcu / Taşıma Kapasitesi</span>
+                <span class="info-value"
+                      th:text="${aircraft.capacity != null ? aircraft.capacity : 'Belirtilmemiş'}">
+                    -
+                </span>
+                <small class="info-label">
+                    Modelin kayıtlı kapasite değeri
+                </small>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Azami Yük Kapasitesi</span>
+                <span class="info-value"
+                      th:text="${aircraft.maxPayloadKg != null
+                          ? #numbers.formatDecimal(aircraft.maxPayloadKg, 1, 2) + ' kg'
+                          : 'Belirtilmemiş'}">
+                    -
+                </span>
+                <small class="info-label">
+                    Azami faydalı yük; yolcu sayısından farklıdır
+                </small>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- BİLİMSEL VE TEKNİK AÇIKLAMA -->
+
+    <section class="detail-card">
+
+        <h2 class="section-title">
+            Bilimsel ve Teknik Açıklama
+        </h2>
+
+        <p class="section-description">
+            Uçağın tasarım yaklaşımı, teknik altyapısı, tarihsel gelişimi ve kullanım özellikleri
+        </p>
+
+        <p class="description"
+           th:if="${aircraft.description != null and !#strings.isEmpty(aircraft.description)}"
+           th:text="${aircraft.description}">
+        </p>
+
+        <div class="technical-note">
+
+            <strong>Teknik verilerin değerlendirilmesi:</strong>
+
+            Azami hız, menzil, servis tavanı, yolcu kapasitesi ve faydalı yük değerleri;
+            uçağın alt modeline, motor seçeneğine, donanımına, yakıt ve yük konfigürasyonuna
+            ve uçuş koşullarına göre değişebilir. Bu nedenle burada gösterilen sayısal değerler,
+            ilgili model için veritabanına kaydedilmiş referans değerleridir; her uçuşta aynı
+            performansın elde edileceği anlamına gelmez. Kaynağı doğrulanmamış bilgiler
+            kesin teknik özellik olarak sunulmamalıdır.
+
+        </div>
+
+        <p class="description empty-description"
+           th:if="${aircraft.description == null or #strings.isEmpty(aircraft.description)}">
+
+            Bu uçak için henüz bilimsel ve teknik açıklama eklenmemiştir.
+
+        </p>
+
+    </section>
+
+    <!-- KULLANILDIĞI OPERATÖRLER -->
+
+    <section class="detail-card">
+
+        <h2 class="section-title">
+            Kullanıldığı Operatörler
+        </h2>
+
+        <p class="section-description">
+            Uçağı kullanan sivil ve askerî kuruluşlar ile belgelenmiş kullanım dönemleri
+        </p>
+
+        <div class="operator-table-wrapper"
+             th:if="${!#lists.isEmpty(operatorAssignments)}">
+
+            <table class="operator-table">
+
+                <thead>
+                <tr>
+                    <th>Operatör</th>
+                    <th>Ülke</th>
+                    <th>Başlangıç Yılı</th>
+                    <th>Bitiş Yılı</th>
+                    <th>Notlar</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="assignment : ${operatorAssignments}">
+
+                    <td th:text="${assignment.operator != null ? assignment.operator.operatorName : '-'}">
+                        Operatör
+                    </td>
+
+                    <td th:text="${assignment.operator != null and assignment.operator.country != null
+                        ? assignment.operator.country.name : '-'}">
+                        Ülke
+                    </td>
+
+                    <td th:text="${assignment.startYear != null ? assignment.startYear : 'Belirtilmemiş'}">
+                        -
+                    </td>
+
+                    <td th:text="${assignment.endYear != null ? assignment.endYear : 'Bitiş yılı doğrulanmadı'}">
+                        -
+                    </td>
+
+                    <td th:text="${assignment.notes != null ? assignment.notes : '-'}">
+                        -
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="empty"
+           th:if="${#lists.isEmpty(operatorAssignments)}">
+
+            Bu uçak için henüz operatör eşleştirmesi bulunmuyor.
+
+        </p>
+
+    </section>
+
+    <!-- VERİ KAYNAKLARI -->
+
+    <section class="detail-card">
+
+        <h2 class="section-title">
+            Veri Kaynakları
+        </h2>
+
+        <p class="section-description">
+            Uçağın teknik ve tarihsel bilgilerinin alındığı kaynaklar,
+            yayımlayan kuruluşlar ve referans belgeler.
+        </p>
+
+        <div class="operator-table-wrapper"
+             th:if="${!#lists.isEmpty(sources)}">
+
+            <table class="operator-table">
+
+                <thead>
+                <tr>
+                    <th>Kaynak Başlığı</th>
+                    <th>Yayımlayan</th>
+                    <th>Kaynak Türü</th>
+                    <th>Erişim Tarihi</th>
+                    <th>Açıklama</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="item : ${sources}">
+
+                    <td>
+                        <a th:href="${item.source.sourceUrl}"
+                           th:text="${item.source.sourceTitle}"
+                           class="source-link"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            Kaynağı görüntüle
+                        </a>
+                    </td>
+
+                    <td th:text="${item.source.publisher}">
+                        Yayımlayan
+                    </td>
+
+                    <td>
+                        <span class="source-type"
+                              th:text="${item.source.sourceType}">
+                            Kaynak türü
+                        </span>
+                    </td>
+
+                    <td th:text="${item.accessDate != null ? item.accessDate : '-'}">
+                        -
+                    </td>
+
+                    <td th:text="${item.notes != null and !#strings.isEmpty(item.notes)
+                        ? item.notes : '-'}">
+                        -
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="empty"
+           th:if="${#lists.isEmpty(sources)}">
+
+            Bu uçak için henüz kaynak kaydı bulunmuyor.
+
+        </p>
+
+    </section>
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+
+        <span>
+            © 2026 <strong>AEROATLAS SOFTWARE</strong>
+        </span>
+
+        <span>
+            Sivil ve Askerî Uçak Bilgi ve Yönetim Sistemi
+        </span>
+
+    </footer>
+
+</main>
+
+</body>
+</html>

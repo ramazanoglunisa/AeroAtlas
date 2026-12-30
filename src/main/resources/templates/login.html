@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101d35">
+
+    <title>AEROATLAS SOFTWARE | Giriş Yap</title>
+
+    <link rel="stylesheet" th:href="@{/css/login.css}">
+</head>
+
+<body>
+
+<main class="page-shell">
+
+    <section class="visual-panel" aria-label="Türk havacılığından uçaklar">
+
+        <div class="visual-overlay"></div>
+
+        <header class="brand brand-light">
+            <span class="brand-mark">A</span>
+            <span class="brand-name">AEROATLAS <b>SOFTWARE</b></span>
+        </header>
+
+        <div class="visual-copy">
+
+            <span class="eyebrow">
+                <span></span>
+                HAVACILIK BİLGİ VE YÖNETİM PLATFORMU
+            </span>
+
+            <h1>
+                Gökyüzündeki<br>
+                <em>her detay</em><br>
+                tek merkezde.
+            </h1>
+
+            <p>
+                Sivil ve askerî hava araçlarına ait bilgileri
+                tek bir platformdan keşfedin ve yönetin.
+            </p>
+
+        </div>
+
+        <div class="aircraft-caption">
+            <span>THY · F-16 · A400M</span>
+            <span class="caption-line"></span>
+            <span>TÜRK HAVACILIĞI</span>
+        </div>
+
+    </section>
+
+    <section class="form-panel">
+
+        <div class="form-top-brand">
+            <span class="brand-mark">A</span>
+            <span class="brand-name">AEROATLAS <b>SOFTWARE</b></span>
+        </div>
+
+        <div class="login-card">
+
+            <div class="card-kicker">HESABINIZA ERİŞİN</div>
+
+            <h2>Hoş geldiniz</h2>
+
+            <p class="intro">
+                Devam etmek için e-posta adresiniz ve şifrenizle giriş yapın.
+            </p>
+
+            <div class="notice error" th:if="${param.error}">
+                E-posta adresi veya şifre hatalı. Lütfen bilgilerinizi kontrol edin.
+            </div>
+
+            <div class="notice success" th:if="${param.logout}">
+                Güvenli çıkış yaptınız.
+            </div>
+
+            <form th:action="@{/login}" method="post" class="login-form">
+
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <label for="email">E-posta adresi</label>
+
+                <div class="input-wrap">
+
+                    <span class="input-icon" aria-hidden="true">✉</span>
+
+                    <input
+                            id="email"
+                            name="email"
+                            type="email"
+                            placeholder="ornek@eposta.com"
+                            autocomplete="username"
+                            required
+                            autofocus>
+
+                </div>
+
+                <div class="password-label">
+                    <label for="password">Şifre</label>
+                </div>
+
+                <div class="input-wrap">
+
+                    <span class="input-icon lock" aria-hidden="true">▣</span>
+
+                    <input
+                            id="password"
+                            name="password"
+                            type="password"
+                            placeholder="Şifrenizi girin"
+                            autocomplete="current-password"
+                            required>
+
+                    <button
+                            class="show-password"
+                            type="button"
+                            id="togglePassword"
+                            aria-label="Şifreyi göster"
+                            aria-pressed="false">
+                        Göster
+                    </button>
+
+                </div>
+
+                <button class="submit-button" type="submit">
+                    <span>Giriş Yap</span>
+                    <span class="button-arrow">→</span>
+                </button>
+
+            </form>
+
+            <div class="secure-note">
+                <span class="shield">✓</span>
+                <span>Hesabınız güvenli bağlantı üzerinden korunur.</span>
+            </div>
+
+        </div>
+
+        <footer class="form-footer">
+            <span>© 2026 AEROATLAS SOFTWARE</span>
+            <span>Türkçe · Güvenli erişim</span>
+        </footer>
+
+    </section>
+
+</main>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const toggle = document.getElementById("togglePassword");
+        const password = document.getElementById("password");
+
+        if (!toggle || !password) {
+            return;
+        }
+
+        toggle.addEventListener("click", function () {
+
+            const hidden = password.type === "password";
+
+            password.type = hidden ? "text" : "password";
+
+            toggle.textContent = hidden ? "Gizle" : "Göster";
+
+            toggle.setAttribute(
+                "aria-label",
+                hidden ? "Şifreyi gizle" : "Şifreyi göster"
+            );
+
+            toggle.setAttribute(
+                "aria-pressed",
+                hidden ? "true" : "false"
+            );
+
+        });
+
+    });
+</script>
+
+</body>
+</html>
